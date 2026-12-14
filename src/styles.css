@@ -38,7 +38,7 @@ body.catalog-view .stats { margin-top: 6px; }
 body.catalog-view .page {
   overflow: visible;
   padding-top: 8px;
-  padding-bottom: 8px;
+  padding-bottom: 28px;
   gap: 8px;
 }
 
@@ -357,10 +357,39 @@ a:hover { color: #8c3418; }
 
 .table-wrap {
   margin-top: 8px;
-  overflow: visible;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: clip;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: white;
+  scrollbar-color: #b7ab98 transparent;
+  scrollbar-width: thin;
+  touch-action: pan-x pan-y;
+}
+.table-wrap::-webkit-scrollbar { height: 12px; }
+.table-wrap::-webkit-scrollbar-thumb {
+  background: #b7ab98;
+  border-radius: 6px;
+}
+.table-wrap::-webkit-scrollbar-track { background: #f3eee4; }
+.h-scroll-dock {
+  position: fixed;
+  bottom: 0;
+  z-index: 6;
+  height: 16px;
+  overflow-x: scroll;
+  overflow-y: hidden;
+  background: #f3eee4;
+  scrollbar-color: #6f6456 #f3eee4;
+  scrollbar-width: auto;
+}
+.h-scroll-dock > div { height: 1px; }
+.h-scroll-dock::-webkit-scrollbar { height: 16px; }
+.h-scroll-dock::-webkit-scrollbar-thumb { background: #6f6456; border-radius: 8px; }
+.h-scroll-dock::-webkit-scrollbar-track { background: #f3eee4; }
+@media (max-width: 800px) {
+  .h-scroll-dock { display: none; }
 }
 table {
   border-collapse: separate;
@@ -395,6 +424,13 @@ th button {
   gap: 4px;
 }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 12px; }
+.pin { position: sticky; z-index: 1; background: #fff; }
+th.pin { z-index: 4; background: #f3eee4; }
+.pin-vendor { left: 0; width: 11.5rem; min-width: 11.5rem; max-width: 11.5rem; }
+.pin-model { left: 11.5rem; min-width: 10.5rem; box-shadow: 8px 0 8px -8px rgba(28, 25, 22, 0.35); }
+.pin-vendor { overflow: hidden; text-overflow: ellipsis; }
+tbody tr:hover td.pin { background: #faf6ef; }
+tbody tr.selected td.pin { background: #f8e6da; }
 td.clip { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
 tbody tr { cursor: pointer; }
 tbody tr:hover td { background: #faf6ef; }

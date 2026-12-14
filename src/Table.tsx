@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import {
   type Actuator,
   type SortKey,
@@ -44,12 +44,85 @@ const COLS: { key: SortKey; label: string; num?: boolean; title?: string }[] = [
   { key: "ip_rating", label: "IP", title: "Water/dust resistance (IP rating)" },
 ];
 
+function HorizontalBar() {
+  const barRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const bar = barRef.current;
+    const inner = innerRef.current;
+    const wrap = bar?.parentElement?.querySelector(".table-wrap");
+    if (!bar || !inner || !(wrap instanceof HTMLElement)) return;
+
+    let lock = false;
+    const place = () => {
+      const hidden = getComputedStyle(wrap).display === "none";
+      const overflows = wrap.scrollWidth > wrap.clientWidth + 2;
+      bar.hidden = hidden || !overflows;
+      if (bar.hidden) return;
+      const rect = wrap.getBoundingClientRect();
+      bar.style.left = `${rect.left}px`;
+      bar.style.width = `${rect.width}px`;
+      inner.style.width = `${wrap.scrollWidth}px`;
+    };
+    const fromWrap = () => {
+      if (lock) return;
+      lock = true;
+      bar.scrollLeft = wrap.scrollLeft;
+      lock = false;
+    };
+    const fromBar = () => {
+      if (lock) return;
+      lock = true;
+      wrap.scrollLeft = bar.scrollLeft;
+      lock = false;
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(wrap);
+    const onWheel = (event: WheelEvent) => {
+      if (!event.shiftKey || event.deltaY === 0) return;
+      if (wrap.scrollWidth <= wrap.clientWidth + 2) return;
+      event.preventDefault();
+      wrap.scrollLeft += event.deltaY;
+    };
+    wrap.addEventListener("scroll", fromWrap, { passive: true });
+    wrap.addEventListener("wheel", onWheel, { passive: false });
+    bar.addEventListener("scroll", fromBar, { passive: true });
+    window.addEventListener("scroll", place, { passive: true });
+    window.addEventListener("resize", place);
+    return () => {
+      observer.disconnect();
+      wrap.removeEventListener("scroll", fromWrap);
+      wrap.removeEventListener("wheel", onWheel);
+      bar.removeEventListener("scroll", fromBar);
+      window.removeEventListener("scroll", place);
+      window.removeEventListener("resize", place);
+    };
+  }, []);
+
+  return (
+    <div className="h-scroll-dock" ref={barRef} aria-hidden="true">
+      <div ref={innerRef} />
+    </div>
+  );
+}
+
+function colClass(col: { key: SortKey; num?: boolean }, clipLong = false): string | undefined {
+  const names: string[] = [];
+  if (col.num) names.push("num");
+  if (col.key === "vendor") names.push("pin", "pin-vendor");
+  if (col.key === "model") names.push("pin", "pin-model");
+  if (clipLong && (col.key === "comms" || col.key === "max_speed_rpm" || col.key === "rated_speed_rpm")) names.push("clip");
+  return names.length ? names.join(" ") : undefined;
+}
+
 function cell(a: Actuator, key: SortKey): { node: ReactNode; title?: string } {
   switch (key) {
     case "spec":
       return { node: textOrDash(a.spec_source), title: a.spec_source };
     case "vendor":
-      return { node: a.vendor };
+      return { node: a.vendor, title: a.vendor };
     case "model":
       return { node: <span className="model-name">{a.model}</span> };
     case "gear_type":
@@ -127,14 +200,16 @@ export function Table({ rows, sort, selected, onSort, onSortState, onSelect }: P
         </select>
       </label>
 
-      <div className="table-wrap">
+      <div className="table-scroll">
+        <HorizontalBar />
+        <div className="table-wrap">
         <table>
           <thead>
             <tr>
               {COLS.map((col) => {
                 const active = sort.key === col.key;
                 return (
-                  <th key={col.key} scope="col" className={col.num ? "num" : undefined} aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}>
+                  <th key={col.key} scope="col" className={colClass(col)} aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}>
                     <button type="button" title={col.title} onClick={() => onSort(col.key)}>
                       {col.label}
                       {active && <span aria-hidden="true">{sort.dir === "asc" ? " ↑" : " ↓"}</span>}
@@ -159,7 +234,7 @@ export function Table({ rows, sort, selected, onSort, onSortState, onSelect }: P
                   {COLS.map((col) => {
                     const shown = cell(row, col.key);
                     return (
-                      <td key={col.key} className={col.num ? "num" : col.key === "comms" || col.key === "max_speed_rpm" || col.key === "rated_speed_rpm" ? "clip" : undefined} title={shown.title}>
+                      <td key={col.key} className={colClass(col, true)} title={shown.title}>
                         {shown.node}
                       </td>
                     );
@@ -170,6 +245,7 @@ export function Table({ rows, sort, selected, onSort, onSortState, onSelect }: P
           </tbody>
         </table>
         {rows.length === 0 && <p className="empty">No actuators match these filters.</p>}
+        </div>
       </div>
 
       <div className="cards">
