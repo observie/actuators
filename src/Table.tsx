@@ -1,0 +1,231 @@
+import type { ReactNode } from "react";
+import {
+  type Actuator,
+  type SortKey,
+  type SortState,
+  classKey,
+  classLabel,
+  fmtKg,
+  fmtNum,
+  fmtRatio,
+  fmtUsd,
+  idOf,
+  specKind,
+  textOrDash,
+  ynCompact,
+} from "./model";
+
+type Props = {
+  rows: Actuator[];
+  sort: SortState;
+  selected: string | null;
+  onSort: (key: SortKey) => void;
+  onSortState: (state: SortState) => void;
+  onSelect: (id: string) => void;
+};
+
+const COLS: { key: SortKey; label: string; num?: boolean }[] = [
+  { key: "spec", label: "Source" },
+  { key: "vendor", label: "Vendor" },
+  { key: "model", label: "Model" },
+  { key: "gear_type", label: "Gear" },
+  { key: "gear_ratio", label: "Ratio", num: true },
+  { key: "qdd_class", label: "Class" },
+  { key: "peak_torque_Nm", label: "Peak N·m", num: true },
+  { key: "rated_torque_Nm", label: "Rated N·m", num: true },
+  { key: "mass_g", label: "Mass kg", num: true },
+  { key: "torque_density_Nm_per_kg", label: "N·m/kg", num: true },
+  { key: "max_speed_rpm", label: "Max speed" },
+  { key: "voltage_V", label: "Voltage" },
+  { key: "comms", label: "Comms" },
+  { key: "driver_integrated", label: "Driver" },
+  { key: "hollow_shaft", label: "Hollow" },
+  { key: "approx_price_USD", label: "Price", num: true },
+];
+
+function Badge({ actuator }: { actuator: Actuator }) {
+  const kind = specKind(actuator);
+  if (kind === "vendor") {
+    return (
+      <span className="badge badge-vendor" title={actuator.spec_source}>
+        Vendor
+      </span>
+    );
+  }
+  return (
+    <span className="badge badge-reseller" title={actuator.spec_source}>
+      Reseller
+      <span className="badge-sub">unverified</span>
+    </span>
+  );
+}
+
+function cell(a: Actuator, key: SortKey): { node: ReactNode; title?: string } {
+  switch (key) {
+    case "spec":
+      return { node: <Badge actuator={a} />, title: a.spec_source };
+    case "vendor":
+      return { node: a.vendor };
+    case "model":
+      return { node: <span className="model-name">{a.model}</span> };
+    case "gear_type":
+      return { node: textOrDash(a.gear_type) };
+    case "gear_ratio":
+      return {
+        node: (
+          <>
+            {fmtRatio(a.gear_ratio)}
+            {classKey(a) === "border" && <span className="tag-border">40–50:1</span>}
+          </>
+        ),
+      };
+    case "qdd_class":
+      return { node: classLabel(a), title: a.qdd_class };
+    case "peak_torque_Nm":
+      return { node: fmtNum(a.peak_torque_Nm) };
+    case "rated_torque_Nm":
+      return { node: fmtNum(a.rated_torque_Nm) };
+    case "mass_g":
+      return { node: fmtKg(a.mass_g) };
+    case "torque_density_Nm_per_kg":
+      return { node: fmtNum(a.torque_density_Nm_per_kg) };
+    case "max_speed_rpm":
+      return { node: textOrDash(a.max_speed_rpm), title: a.max_speed_rpm };
+    case "voltage_V":
+      return { node: textOrDash(a.voltage_V), title: a.voltage_V };
+    case "comms":
+      return { node: textOrDash(a.comms), title: a.comms };
+    case "driver_integrated":
+      return { node: ynCompact(a.driver_integrated) };
+    case "hollow_shaft":
+      return { node: ynCompact(a.hollow_shaft) };
+    case "approx_price_USD":
+      return { node: fmtUsd(a.approx_price_USD), title: a.price_source };
+  }
+}
+
+export function Table({ rows, sort, selected, onSort, onSortState, onSelect }: Props) {
+  return (
+    <section id="catalog" className="catalog" aria-labelledby="catalog-title">
+      <div className="catalog-head">
+        <h2 id="catalog-title">Catalog</h2>
+        <p className="source-key">
+          <span className="badge badge-vendor">Vendor</span> read from the vendor’s page, manual, or README.{" "}
+          <span className="badge badge-reseller">
+            Reseller<span className="badge-sub">unverified</span>
+          </span>{" "}
+          taken from a reseller listing and not checked against a vendor datasheet. Ratios from 40:1 to 50:1 are marked
+          borderline.
+        </p>
+      </div>
+
+      <label className="mobile-sort">
+        <span>Sort</span>
+        <select
+          value={`${sort.key}:${sort.dir}`}
+          onChange={(event) => {
+            const [key, dir] = event.target.value.split(":");
+            if (dir !== "asc" && dir !== "desc") return;
+            onSortState({ key: key as SortKey, dir });
+          }}
+        >
+          {COLS.flatMap((col) => [
+            <option key={`${col.key}:asc`} value={`${col.key}:asc`}>
+              {col.label} ascending
+            </option>,
+            <option key={`${col.key}:desc`} value={`${col.key}:desc`}>
+              {col.label} descending
+            </option>,
+          ])}
+        </select>
+      </label>
+
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              {COLS.map((col) => {
+                const active = sort.key === col.key;
+                return (
+                  <th key={col.key} scope="col" className={col.num ? "num" : undefined} aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}>
+                    <button type="button" onClick={() => onSort(col.key)}>
+                      {col.label}
+                      {active && <span aria-hidden="true">{sort.dir === "asc" ? " ↑" : " ↓"}</span>}
+                    </button>
+                  </th>
+                );
+              })}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => {
+              const id = idOf(row);
+              const on = id === selected;
+              return (
+                <tr
+                  key={id}
+                  data-row={id}
+                  data-testid="row"
+                  className={on ? "selected" : undefined}
+                  onClick={() => onSelect(id)}
+                >
+                  {COLS.map((col) => {
+                    const shown = cell(row, col.key);
+                    return (
+                      <td key={col.key} className={col.num ? "num" : col.key === "comms" || col.key === "max_speed_rpm" ? "clip" : undefined} title={shown.title}>
+                        {shown.node}
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        {rows.length === 0 && <p className="empty">No actuators match these filters.</p>}
+      </div>
+
+      <div className="cards">
+        {rows.map((row) => {
+          const id = idOf(row);
+          return (
+            <article
+              key={id}
+              data-row={id}
+              className={id === selected ? "card selected" : "card"}
+              onClick={() => onSelect(id)}
+            >
+              <div className="card-top">
+                <Badge actuator={row} />
+                {classKey(row) === "border" && <span className="tag-border">40–50:1</span>}
+              </div>
+              <h3>{row.model}</h3>
+              <p className="card-vendor">{row.vendor}</p>
+              <dl className="card-stats">
+                <div>
+                  <dt>Peak</dt>
+                  <dd>{fmtNum(row.peak_torque_Nm)} N·m</dd>
+                </div>
+                <div>
+                  <dt>Mass</dt>
+                  <dd>{fmtKg(row.mass_g)} kg</dd>
+                </div>
+                <div>
+                  <dt>Ratio</dt>
+                  <dd>{fmtRatio(row.gear_ratio)}</dd>
+                </div>
+                <div>
+                  <dt>Price</dt>
+                  <dd>{fmtUsd(row.approx_price_USD)}</dd>
+                </div>
+              </dl>
+              <p className="card-meta">
+                {textOrDash(row.gear_type)} · {textOrDash(row.comms)}
+              </p>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

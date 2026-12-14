@@ -1,0 +1,116 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const file = join(root, "data", "actuators.json");
+const data = JSON.parse(readFileSync(file, "utf8"));
+
+const required = [
+  "vendor",
+  "model",
+  "vendor_country",
+  "gear_type",
+  "gear_ratio",
+  "rated_torque_Nm",
+  "peak_torque_Nm",
+  "rated_speed_rpm",
+  "max_speed_rpm",
+  "voltage_V",
+  "rated_current_A",
+  "peak_current_A",
+  "mass_g",
+  "outer_diameter_mm",
+  "length_mm",
+  "torque_density_Nm_per_kg",
+  "encoder",
+  "comms",
+  "driver_integrated",
+  "hollow_shaft",
+  "approx_price_USD",
+  "price_source",
+  "typical_use",
+  "notable_robots_using_it",
+  "product_url",
+  "datasheet_url",
+  "last_verified",
+  "notes",
+  "qdd_class",
+  "gear_type_basis",
+  "current_basis",
+  "spec_source",
+];
+
+if (!Array.isArray(data) || data.length < 1) {
+  console.error("actuators.json must be a non-empty array");
+  process.exit(1);
+}
+
+const seen = new Set();
+const email = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
+
+for (const row of data) {
+  for (const key of required) {
+    if (!Object.prototype.hasOwnProperty.call(row, key)) {
+      console.error(`missing ${key} on ${row.vendor} ${row.model}`);
+      process.exit(1);
+    }
+  }
+  const id = `${row.vendor}\n${row.model}`;
+  if (seen.has(id)) {
+    console.error(`duplicate ${row.vendor} ${row.model}`);
+    process.exit(1);
+  }
+  seen.add(id);
+  if (typeof row.gear_ratio !== "number" || row.gear_ratio <= 1 || row.gear_ratio > 50) {
+    console.error(`gear ratio out of range on ${row.model}: ${row.gear_ratio}`);
+    process.exit(1);
+  }
+  if (typeof row.peak_torque_Nm !== "number" || row.peak_torque_Nm <= 0) {
+    console.error(`peak torque missing on ${row.model}`);
+    process.exit(1);
+  }
+  if (typeof row.mass_g !== "number" || row.mass_g <= 0) {
+    console.error(`mass missing on ${row.model}`);
+    process.exit(1);
+  }
+  const source = String(row.spec_source || "").trim().toLowerCase();
+  if (!source.startsWith("vendor") && !source.startsWith("reseller")) {
+    console.error(`spec_source must start with vendor or reseller on ${row.model}`);
+    process.exit(1);
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(row.last_verified)) {
+    console.error(`last_verified must be YYYY-MM-DD on ${row.model}`);
+    process.exit(1);
+  }
+  for (const flag of ["driver_integrated", "hollow_shaft"]) {
+    if (!["y", "n", ""].includes(row[flag])) {
+      console.error(`${flag} must be y, n, or empty on ${row.model}`);
+      process.exit(1);
+    }
+  }
+  for (const link of ["product_url", "datasheet_url"]) {
+    const url = String(row[link] || "");
+    if (!url) continue;
+    let parsed;
+    try {
+      parsed = new URL(url);
+    } catch {
+      console.error(`bad ${link} on ${row.model}`);
+      process.exit(1);
+    }
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      console.error(`${link} must be http(s) on ${row.model}`);
+      process.exit(1);
+    }
+  }
+  for (const value of Object.values(row)) {
+    if (typeof value === "string" && email.test(value)) {
+      console.error(`email-like string in ${row.model}`);
+      process.exit(1);
+    }
+  }
+}
+
+const dates = [...new Set(data.map((row) => row.last_verified))].sort();
+console.log(`ok ${data.length} models, ${seen.size} unique, verified ${dates.join(", ")}`);
