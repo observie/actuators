@@ -51,6 +51,43 @@ function SourceField({ actuator }: { actuator: Actuator }) {
   );
 }
 
+function GearSource({ actuator }: { actuator: Actuator }) {
+  const url = safeHttpUrl(actuator.gear_type_source_url);
+  const ratioUrl = safeHttpUrl(actuator.gear_ratio_source_url);
+  const kind = sourceKind(actuator.gear_type_source_type);
+  const note = (actuator.gear_type_source_note || "").trim();
+  const supporting = (actuator.gear_type_supporting_sources || "")
+    .split("\n")
+    .map((item) => safeHttpUrl(item))
+    .filter((item): item is string => Boolean(item) && item !== url);
+  return (
+    <div className="detail-span">
+      <dt>Gear source</dt>
+      <dd>
+        {url ? (
+          <a href={url} target="_blank" rel="noreferrer noopener">
+            Source
+          </a>
+        ) : (
+          "—"
+        )}
+        {kind ? <span>{url ? " · " : ""}{kind}</span> : null}
+        {note ? <span className="source-note">{note}</span> : null}
+        {supporting.map((item) => (
+          <a key={item} href={item} target="_blank" rel="noreferrer noopener">
+            Supporting source
+          </a>
+        ))}
+        {ratioUrl && ratioUrl !== url ? (
+          <a href={ratioUrl} target="_blank" rel="noreferrer noopener">
+            Ratio source
+          </a>
+        ) : null}
+      </dd>
+    </div>
+  );
+}
+
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <div>
@@ -130,6 +167,16 @@ export function Detail({ actuator, onClose }: Props) {
         <dl className="detail-grid">
           <Field label="Gear" value={textOrDash(actuator.gear_type)} />
           <Field label="Gear basis" value={textOrDash(actuator.gear_type_basis)} />
+          {actuator.gear_stages ? <Field label="Gear stages" value={actuator.gear_stages} /> : null}
+          {actuator.gear_type_detail ? (
+            <div className="detail-span">
+              <dt>Gear detail</dt>
+              <dd>{actuator.gear_type_detail}</dd>
+            </div>
+          ) : null}
+          {actuator.gear_type_source_url || actuator.gear_type_source_type || actuator.gear_ratio_source_url ? (
+            <GearSource actuator={actuator} />
+          ) : null}
           <Field label="Ratio" value={fmtRatio(actuator.gear_ratio)} />
           <Field label="Class" value={actuator.qdd_class} />
           <Field label="Mass" value={`${fmtKg(actuator.mass_g)} kg (${fmtNum(actuator.mass_g, 1)} g)`} />

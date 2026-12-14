@@ -46,6 +46,13 @@ const required = [
   "notes",
   "qdd_class",
   "gear_type_basis",
+  "gear_stages",
+  "gear_type_detail",
+  "gear_type_source_url",
+  "gear_type_source_note",
+  "gear_type_source_type",
+  "gear_type_supporting_sources",
+  "gear_ratio_source_url",
   "current_basis",
   "spec_source",
 ];
@@ -71,6 +78,22 @@ for (const row of data) {
     process.exit(1);
   }
   seen.add(id);
+  if (!["", "planetary", "cycloidal"].includes(row.gear_type)) {
+    console.error(`gear_type must be planetary, cycloidal, or empty on ${row.model}`);
+    process.exit(1);
+  }
+  if (!["", "vendor", "reseller"].includes(row.gear_type_source_type)) {
+    console.error(`gear_type_source_type must be vendor, reseller, or empty on ${row.model}`);
+    process.exit(1);
+  }
+  if (row.gear_type_detail && !row.gear_type_source_type) {
+    console.error(`gear_type_source_type required on ${row.model}`);
+    process.exit(1);
+  }
+  if (row.gear_type_detail && !String(row.gear_type_source_url || "").startsWith("http")) {
+    console.error(`gear_type_source_url required on ${row.model}`);
+    process.exit(1);
+  }
   if (typeof row.gear_ratio !== "number" || row.gear_ratio <= 1 || row.gear_ratio > 50) {
     console.error(`gear ratio out of range on ${row.model}: ${row.gear_ratio}`);
     process.exit(1);
@@ -130,7 +153,7 @@ for (const row of data) {
     console.error(`ip_rating_source required on ${row.model}`);
     process.exit(1);
   }
-  for (const link of ["product_url", "datasheet_url", "encoder_count_source", "ip_rating_source"]) {
+  for (const link of ["product_url", "datasheet_url", "encoder_count_source", "ip_rating_source", "gear_type_source_url", "gear_ratio_source_url"]) {
     const url = String(row[link] || "");
     if (!url) continue;
     let parsed;
@@ -142,6 +165,20 @@ for (const row of data) {
     }
     if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
       console.error(`${link} must be http(s) on ${row.model}`);
+      process.exit(1);
+    }
+  }
+  for (const url of String(row.gear_type_supporting_sources || "").split("\n")) {
+    if (!url.trim()) continue;
+    let parsed;
+    try {
+      parsed = new URL(url.trim());
+    } catch {
+      console.error(`bad supporting gear source on ${row.model}`);
+      process.exit(1);
+    }
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      console.error(`supporting gear source must be http(s) on ${row.model}`);
       process.exit(1);
     }
   }

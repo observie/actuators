@@ -43,6 +43,13 @@ export interface Actuator {
   notes: string;
   qdd_class: string;
   gear_type_basis: string;
+  gear_stages: string;
+  gear_type_detail: string;
+  gear_type_source_url: string;
+  gear_type_source_note: string;
+  gear_type_source_type: string;
+  gear_type_supporting_sources: string;
+  gear_ratio_source_url: string;
   current_basis: string;
   spec_source: string;
 }
