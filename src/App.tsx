@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Chart } from "./Chart";
 import { Detail } from "./Detail";
 import { Filters } from "./Filters";
 import { Methodology } from "./Methodology";
@@ -12,7 +11,6 @@ import {
   catalogStats,
   emptyFilters,
   idOf,
-  inLeggedRange,
   matches,
   sortRows,
   toggleSort,
@@ -22,8 +20,6 @@ export function App() {
   const [filters, setFilters] = useState(emptyFilters);
   const [sort, setSort] = useState<SortState>({ key: "peak_torque_Nm", dir: "desc" });
   const [selected, setSelected] = useState<string | null>(null);
-  const [logScale, setLogScale] = useState(false);
-  const [leggedZoom, setLeggedZoom] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const date = catalogDate(actuators);
   const closeDetail = useCallback(() => setSelected(null), []);
@@ -62,23 +58,6 @@ export function App() {
     const open = { ...filters, priceMax: "" };
     return actuators.filter((row) => matches(row, open) && row.approx_price_USD == null).length;
   }, [filters]);
-
-  function select(id: string, source: "chart" | "table") {
-    const row = actuators.find((item) => idOf(item) === id);
-    if (source === "table" && row && leggedZoom && !inLeggedRange(row)) setLeggedZoom(false);
-    setSelected(id);
-    if (source === "chart") {
-      requestAnimationFrame(() => {
-        const nodes = document.querySelectorAll(`[data-row="${CSS.escape(id)}"]`);
-        for (const node of nodes) {
-          if (node instanceof HTMLElement && node.offsetParent !== null) {
-            node.scrollIntoView({ block: "nearest" });
-            break;
-          }
-        }
-      });
-    }
-  }
 
   function onDownload() {
     downloadCsv(actuators, date.iso);
@@ -124,22 +103,6 @@ export function App() {
         </div>
       </header>
       <main className={selectedRow ? "wrap page detail-open" : "wrap page"}>
-        <Chart
-          rows={filtered}
-          selected={selected}
-          logScale={logScale}
-          leggedZoom={leggedZoom}
-          onLogScale={setLogScale}
-          onLeggedZoom={setLeggedZoom}
-          onSelect={(id) => select(id, "chart")}
-          onVendor={(vendor) =>
-            setFilters((current) => ({
-              ...current,
-              vendors: current.vendors.length === 1 && current.vendors[0] === vendor ? [] : [vendor],
-            }))
-          }
-          activeVendors={filters.vendors}
-        />
         <Filters
           filters={filters}
           shown={filtered.length}
@@ -155,14 +118,19 @@ export function App() {
           selected={selected}
           onSort={(key) => setSort((current) => toggleSort(current, key))}
           onSortState={setSort}
-          onSelect={(id) => select(id, "table")}
+          onSelect={setSelected}
         />
         <Methodology updated={date.label} />
         <footer className="site-footer">
           <p>
             Last updated <time dateTime={date.iso}>{date.label}</time>. The CSV download is the full catalog.
           </p>
-          <p>Suggest a correction. Corrections and missing commercial models are welcome. No contact address is published here yet.</p>
+          <p>
+            Comments or corrections? Reach out on X:{" "}
+            <a href="https://x.com/observie" target="_blank" rel="noreferrer noopener">
+              @observie
+            </a>
+          </p>
         </footer>
       </main>
       {selectedRow && <Detail actuator={selectedRow} onClose={closeDetail} />}

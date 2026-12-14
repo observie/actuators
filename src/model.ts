@@ -95,57 +95,9 @@ export function classLabel(a: Actuator): string {
   return "Low-ratio";
 }
 
-export const LEGGED = {
-  massMinKg: 0.2,
-  massMaxKg: 1.5,
-  torqueMin: 5,
-  torqueMax: 150,
-} as const;
-
-export function inLeggedRange(a: Actuator): boolean {
-  const kg = a.mass_g / 1000;
-  return (
-    kg >= LEGGED.massMinKg &&
-    kg <= LEGGED.massMaxKg &&
-    a.peak_torque_Nm >= LEGGED.torqueMin &&
-    a.peak_torque_Nm <= LEGGED.torqueMax
-  );
-}
-
 export const vendors: string[] = [...new Set(actuators.map((a) => a.vendor))].sort((a, b) =>
   a.localeCompare(b, "en", { sensitivity: "base" }),
 );
-
-const PALETTE = [
-  "#1d4e89",
-  "#c2410c",
-  "#0f766e",
-  "#6d28d9",
-  "#a16207",
-  "#be123c",
-  "#3f6212",
-  "#0369a1",
-  "#9a3412",
-  "#4338ca",
-  "#0e7490",
-  "#b45309",
-  "#166534",
-  "#9f1239",
-  "#1e3a8a",
-  "#4d7c0f",
-  "#7f1d1d",
-  "#155e75",
-  "#854d0e",
-  "#5b21b6",
-  "#115e59",
-  "#c2410c",
-];
-
-const colorByVendor = new Map(vendors.map((v, i) => [v, PALETTE[i % PALETTE.length]]));
-
-export function vendorColor(vendor: string): string {
-  return colorByVendor.get(vendor) ?? "#5c564c";
-}
 
 export function catalogDate(rows: Actuator[]): { label: string; iso: string } {
   const dates = [...new Set(rows.map((r) => r.last_verified).filter(Boolean))].sort();

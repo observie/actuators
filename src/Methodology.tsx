@@ -56,13 +56,12 @@ export function Methodology({ updated }: Props) {
         <li>Hobby servos and industrial harmonic or spur-gear servos that are not quasi-direct-drive.</li>
       </ul>
       <p>
-        <code>notable_robots_using_it</code> is filled only where a source names a robot. The legged-range chart window
-        (0.2–1.5 kg and 5–150 N·m) is a viewing crop for the dense quadruped and small-humanoid cluster, not a claim
-        that models outside it are unsuitable for legs. Large hip modules stay visible on the full range.
+        <code>notable_robots_using_it</code> is filled only where a source names a robot. It is not a claim that other
+        models are unsuitable for legs.
       </p>
       <p>
-        Filters, sorting, the chart, and the CSV download run in the browser. The CSV is the full catalog, including
-        rows hidden by filters, generated from the same file as the table.
+        Filters, sorting, and the CSV download run in the browser. The CSV is the full catalog, including rows hidden
+        by filters, generated from the same file as the table.
       </p>
     </section>
   );

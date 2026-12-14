@@ -2,11 +2,11 @@
 
 Static, read-only comparison of commercially available quasi-direct-drive (QDD) joint actuators for legged robots.
 
-The page filters and sorts the catalog, plots peak torque against mass, and shows per-model notes with product and datasheet links. Nothing is sent to a server. There is no analytics.
+The page filters and sorts the catalog and shows per-model notes with product and datasheet links. Nothing is sent to a server. There is no analytics.
 
 ## Update the catalog
 
-Edit `data/actuators.json` only. The table, chart, methodology date, and CSV download all read that file. A new model with the same fields appears after a rebuild. Do not add a second copy of the catalog.
+Edit `data/actuators.json` only. The table, methodology date, and CSV download all read that file. A new model with the same fields appears after a rebuild. Do not add a second copy of the catalog.
 
 `last_verified` on each row is the date shown as "Last updated". Use `YYYY-MM-DD`.
 
