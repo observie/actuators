@@ -3,15 +3,16 @@ import {
   type Actuator,
   type SortKey,
   type SortState,
-  classKey,
-  encoderCount,
+  encoderLabel,
   fmtKg,
   fmtNum,
-  fmtRatio,
-  fmtSpeed,
+  fmtRatioNumber,
   fmtUsd,
   idOf,
+  nominalVoltage,
+  shownSpeed,
   textOrDash,
+  vendorShort,
   ynCompact,
 } from "./model";
 
@@ -27,20 +28,19 @@ type Props = {
 const COLS: { key: SortKey; label: string; num?: boolean; title?: string }[] = [
   { key: "vendor", label: "Vendor" },
   { key: "model", label: "Model" },
-  { key: "peak_torque_Nm", label: "Peak N·m", num: true },
-  { key: "rated_torque_Nm", label: "Rated N·m", num: true },
-  { key: "mass_g", label: "Mass kg", num: true },
-  { key: "gear_ratio", label: "Ratio", num: true },
-  { key: "torque_density_Nm_per_kg", label: "N·m/kg", num: true },
-  { key: "rated_speed_rpm", label: "Rated speed (rpm)" },
-  { key: "max_speed_rpm", label: "Max speed (rpm)" },
-  { key: "voltage_V", label: "Voltage" },
-  { key: "encoders", label: "Encoders", num: true },
-  { key: "comms", label: "Comms" },
-  { key: "driver_integrated", label: "Driver" },
-  { key: "hollow_shaft", label: "Hollow" },
-  { key: "gear_type", label: "Gear" },
-  { key: "approx_price_USD", label: "Price", num: true },
+  { key: "peak_torque_Nm", label: "Peak", num: true, title: "Peak torque, N·m" },
+  { key: "rated_torque_Nm", label: "Rated", num: true, title: "Rated torque, N·m" },
+  { key: "mass_g", label: "kg", num: true, title: "Mass, kilograms" },
+  { key: "gear_ratio", label: "Ratio", num: true, title: "Gear ratio" },
+  { key: "torque_density_Nm_per_kg", label: "N·m/kg", num: true, title: "Peak torque per kilogram" },
+  { key: "speed", label: "Speed (rpm)", num: true, title: "Rated speed, rpm. Max speed in detail pane." },
+  { key: "voltage_V", label: "V", num: true, title: "Rated voltage. Full range in the detail pane." },
+  { key: "encoders", label: "Enc", num: true, title: "Encoder count. 1 is single, 2 is dual, 1 or 2 varies by variant." },
+  { key: "approx_price_USD", label: "$", num: true, title: "Approximate price, USD" },
+  { key: "comms", label: "Comms", title: "Communication interface" },
+  { key: "driver_integrated", label: "Drv", title: "Integrated driver" },
+  { key: "hollow_shaft", label: "Hlw", title: "Hollow shaft" },
+  { key: "gear_type", label: "Gear", title: "Gear type" },
   { key: "ip_rating", label: "IP", title: "Water/dust resistance (IP rating)" },
 ];
 
@@ -113,7 +113,7 @@ function colClass(col: { key: SortKey; num?: boolean }, clipLong = false): strin
   if (col.num) names.push("num");
   if (col.key === "vendor") names.push("pin", "pin-vendor");
   if (col.key === "model") names.push("pin", "pin-model");
-  if (clipLong && (col.key === "comms" || col.key === "max_speed_rpm" || col.key === "rated_speed_rpm")) names.push("clip");
+  if (clipLong && col.key === "comms") names.push("clip");
   return names.length ? names.join(" ") : undefined;
 }
 
@@ -122,20 +122,13 @@ function cell(a: Actuator, key: SortKey): { node: ReactNode; title?: string } {
     case "spec":
       return { node: textOrDash(a.spec_source), title: a.spec_source };
     case "vendor":
-      return { node: a.vendor, title: a.vendor };
+      return { node: vendorShort(a.vendor), title: a.vendor };
     case "model":
       return { node: <span className="model-name">{a.model}</span> };
     case "gear_type":
-      return { node: textOrDash(a.gear_type) };
+      return { node: textOrDash(a.gear_type), title: a.gear_type || "Gear type not stated" };
     case "gear_ratio":
-      return {
-        node: (
-          <>
-            {fmtRatio(a.gear_ratio)}
-            {classKey(a) === "border" && <span className="tag-border">40–50:1</span>}
-          </>
-        ),
-      };
+      return { node: fmtRatioNumber(a.gear_ratio), title: "Gear ratio" };
     case "qdd_class":
       return { node: a.qdd_class, title: a.qdd_class };
     case "peak_torque_Nm":
@@ -146,21 +139,30 @@ function cell(a: Actuator, key: SortKey): { node: ReactNode; title?: string } {
       return { node: fmtKg(a.mass_g) };
     case "torque_density_Nm_per_kg":
       return { node: fmtNum(a.torque_density_Nm_per_kg) };
-    case "rated_speed_rpm":
-      return { node: fmtSpeed(a.rated_speed_rpm), title: a.rated_speed_rpm ? `${a.rated_speed_rpm} rpm, output side` : undefined };
-    case "max_speed_rpm":
-      return { node: fmtSpeed(a.max_speed_rpm), title: a.max_speed_rpm ? `${a.max_speed_rpm} rpm, output side` : undefined };
-    case "voltage_V":
-      return { node: textOrDash(a.voltage_V), title: a.voltage_V };
+    case "speed": {
+      const speed = shownSpeed(a);
+      return { node: speed.text, title: speed.title };
+    }
+    case "voltage_V": {
+      const label = nominalVoltage(a.voltage_V);
+      const raw = (a.voltage_V || "").trim();
+      return { node: textOrDash(label), title: raw && raw !== label.replace(/V$/, "") ? raw : undefined };
+    }
     case "encoders": {
-      const count = encoderCount(a);
-      return {
-        node: count === "unknown" ? "—" : String(count),
-        title: a.encoder_count_source || a.encoder || "Vendor did not state an encoder count",
-      };
+      const label = encoderLabel(a);
+      const title =
+        label === "1 or 2"
+          ? a.encoder_variants || "Count depends on the variant"
+          : label === "—"
+            ? "Not stated"
+            : a.encoder_detail || undefined;
+      return { node: label, title };
     }
     case "ip_rating":
-      return { node: textOrDash(a.ip_rating), title: a.ip_rating_source || "No vendor IP rating" };
+      return {
+        node: textOrDash(a.ip_rating),
+        title: a.ip_note || (a.ip_rating ? a.ip_rating_source || a.ip_rating : "Not stated"),
+      };
     case "comms":
       return { node: textOrDash(a.comms), title: a.comms };
     case "driver_integrated":
@@ -258,13 +260,10 @@ export function Table({ rows, sort, selected, onSort, onSortState, onSelect }: P
               className={id === selected ? "card selected" : "card"}
               onClick={() => onSelect(id)}
             >
-              {classKey(row) === "border" && (
-                <div className="card-top">
-                  <span className="tag-border">40–50:1</span>
-                </div>
-              )}
               <h3>{row.model}</h3>
-              <p className="card-vendor">{row.vendor}</p>
+              <p className="card-vendor" title={row.vendor}>
+                {vendorShort(row.vendor)}
+              </p>
               <dl className="card-stats">
                 <div>
                   <dt>Peak</dt>
@@ -276,19 +275,23 @@ export function Table({ rows, sort, selected, onSort, onSortState, onSelect }: P
                 </div>
                 <div>
                   <dt>Ratio</dt>
-                  <dd>{fmtRatio(row.gear_ratio)}</dd>
+                  <dd>{fmtRatioNumber(row.gear_ratio)}</dd>
                 </div>
                 <div>
                   <dt>Encoders</dt>
-                  <dd>{encoderCount(row) === "unknown" ? "—" : encoderCount(row)}</dd>
+                  <dd>{encoderLabel(row)}</dd>
                 </div>
                 <div>
-                  <dt>Rated speed</dt>
-                  <dd>{fmtSpeed(row.rated_speed_rpm)}</dd>
+                  <dt title="Rated speed, rpm. Max speed in detail pane.">Speed (rpm)</dt>
+                  <dd title={shownSpeed(row).title}>{shownSpeed(row).text}</dd>
                 </div>
                 <div>
-                  <dt>Max speed</dt>
-                  <dd>{fmtSpeed(row.max_speed_rpm)}</dd>
+                  <dt title="Rated voltage. Full range in the detail pane.">V</dt>
+                  <dd title={row.voltage_V}>{textOrDash(nominalVoltage(row.voltage_V))}</dd>
+                </div>
+                <div>
+                  <dt>Price</dt>
+                  <dd>{fmtUsd(row.approx_price_USD)}</dd>
                 </div>
                 <div>
                   <dt>Comms</dt>
@@ -297,10 +300,6 @@ export function Table({ rows, sort, selected, onSort, onSortState, onSelect }: P
                 <div>
                   <dt>Gear</dt>
                   <dd>{textOrDash(row.gear_type)}</dd>
-                </div>
-                <div>
-                  <dt>Price</dt>
-                  <dd>{fmtUsd(row.approx_price_USD)}</dd>
                 </div>
                 <div>
                   <dt title="Water/dust resistance (IP rating)">IP</dt>

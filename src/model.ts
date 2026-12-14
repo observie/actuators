@@ -23,8 +23,13 @@ export interface Actuator {
   encoder: string;
   encoder_count: number | null;
   encoder_count_source: string;
+  encoder_detail: string;
+  encoder_variants: string;
+  encoder_ip_source_type: string;
+  encoder_ip_source_note: string;
   ip_rating: string;
   ip_rating_source: string;
+  ip_note: string;
   comms: string;
   driver_integrated: string;
   hollow_shaft: string;
@@ -103,6 +108,36 @@ export const vendors: string[] = [...new Set(actuators.map((a) => a.vendor))].so
   a.localeCompare(b, "en", { sensitivity: "base" }),
 );
 
+const VENDOR_SHORT: Record<string, string> = {
+  "AgiBot (Zhiyuan)": "AgiBot",
+  "CubeMars (T-Motor)": "CubeMars",
+  "DAMIAO (DMBots)": "Damiao",
+  "DEEP Robotics": "DEEP",
+  Daran: "Daran",
+  ENCOS: "ENCOS",
+  ENVO: "ENVO",
+  EYOU: "EYOU",
+  "HighTorque Robotics": "HighTorque",
+  LKMTech: "LKMTech",
+  LUMOS: "LUMOS",
+  LinkDynamics: "LinkDynamics",
+  MyActuator: "MyActuator",
+  PHYBOT: "PHYBOT",
+  "RobStride (Lingzu)": "RobStride",
+  Steadywin: "Steadywin",
+  Unitree: "Unitree",
+  Xiaomi: "Xiaomi",
+  mjbots: "mjbots",
+};
+
+/** One short word for the table. The detail pane keeps the full vendor name. */
+export function vendorShort(vendor: string): string {
+  const known = VENDOR_SHORT[vendor];
+  if (known) return known;
+  const word = vendor.trim().split(/\s+/)[0];
+  return word || vendor;
+}
+
 export function catalogDate(rows: Actuator[]): { label: string; iso: string } {
   const dates = [...new Set(rows.map((r) => r.last_verified).filter(Boolean))].sort();
   const fmt = (iso: string) => {
@@ -136,12 +171,85 @@ export const catalogStats = {
   resellerSourced: actuators.filter((a) => specKind(a) === "reseller").length,
 };
 
-export type EncoderCount = 1 | 2 | "unknown";
+export type EncoderCount = 1 | 2 | "varies" | "unknown";
 
-/** Uses only a vendor-stated count. Text in `encoder` is not treated as a count. */
+/** Uses only a stated count. Text in `encoder` is not treated as a count. */
 export function encoderCount(row: Actuator): EncoderCount {
   if (row.encoder_count === 1 || row.encoder_count === 2) return row.encoder_count;
+  if ((row.encoder_variants || "").trim()) return "varies";
   return "unknown";
+}
+
+export function encoderLabel(row: Actuator): string {
+  const count = encoderCount(row);
+  if (count === "varies") return "1 or 2";
+  if (count === "unknown") return "—";
+  return String(count);
+}
+
+function speedFigures(raw: string): number[] {
+  const stripped = (raw || "").replace(/\([^)]*\)/g, " ");
+  const nums: number[] = [];
+  for (const part of stripped.split(/[/;]/)) {
+    const match = /(\d+(?:\.\d+)?)/.exec(part);
+    if (!match) continue;
+    const value = Number(match[1]);
+    if (Number.isFinite(value)) nums.push(value);
+  }
+  return nums;
+}
+
+function compactFigures(nums: number[]): string {
+  return nums.map((value) => (Number.isInteger(value) ? String(value) : String(value))).join("/");
+}
+
+/** Rated speed, or max speed when rated is missing. Sort and any speed comparison use `value`. */
+export function shownSpeed(row: Actuator): { text: string; title?: string; value: number | null } {
+  const rated = speedFigures(row.rated_speed_rpm);
+  if (rated.length) {
+    const text = compactFigures(rated);
+    const raw = (row.rated_speed_rpm || "").trim();
+    return { text, title: raw && raw !== text ? raw : undefined, value: rated[0] };
+  }
+  const max = speedFigures(row.max_speed_rpm);
+  if (max.length) {
+    return {
+      text: `${compactFigures(max)}ᵐ`,
+      title: "max (no-load) speed, rated not stated",
+      value: max[0],
+    };
+  }
+  return { text: "—", value: null };
+}
+
+function voltLabel(value: number): string {
+  const shown = Math.abs(value - Math.round(value)) < 1e-6 ? String(Math.round(value)) : String(value);
+  return `${shown}V`;
+}
+
+/** Rated or nominal voltage as one number. A bare range uses its upper value. */
+export function nominalVoltage(raw: string): string {
+  const text = (raw || "").trim();
+  if (!text) return "";
+  const lead = /^(\d+(?:\.\d+)?)\s*(?:V)?\s*\(/.exec(text);
+  if (lead) return voltLabel(Number(lead[1]));
+  if (!text.includes("(")) {
+    const range = /^(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)/.exec(text);
+    if (range) return voltLabel(Number(range[2]));
+  }
+  if (text.includes("/")) {
+    const nums = [...text.matchAll(/\d+(?:\.\d+)?/g)].map((match) => Number(match[0])).filter((value) => Number.isFinite(value));
+    if (nums.length) return voltLabel(Math.max(...nums));
+  }
+  const single = /(\d+(?:\.\d+)?)/.exec(text);
+  return single ? voltLabel(Number(single[1])) : "";
+}
+
+export function nominalVoltageValue(raw: string): number | null {
+  const label = nominalVoltage(raw);
+  if (!label) return null;
+  const value = Number(label.slice(0, -1));
+  return Number.isFinite(value) ? value : null;
 }
 
 export type IpFilter = "all" | "any" | "65" | "67";
@@ -217,7 +325,7 @@ export interface FilterState {
   vendors: string[] | null;
   gears: GearKey[];
   comms: CommsTag[];
-  encoders: Array<1 | 2 | "unknown">;
+  encoders: Array<EncoderCount>;
   voltages: VoltageBucket[];
   klass: "all" | ClassKey;
   torqueMin: string;
@@ -346,8 +454,7 @@ export type SortKey =
   | "rated_torque_Nm"
   | "mass_g"
   | "torque_density_Nm_per_kg"
-  | "rated_speed_rpm"
-  | "max_speed_rpm"
+  | "speed"
   | "voltage_V"
   | "encoders"
   | "ip_rating"
@@ -367,8 +474,7 @@ const NUMERIC_SORT = new Set<SortKey>([
   "rated_torque_Nm",
   "mass_g",
   "torque_density_Nm_per_kg",
-  "rated_speed_rpm",
-  "max_speed_rpm",
+  "speed",
   "encoders",
   "approx_price_USD",
 ]);
@@ -378,19 +484,12 @@ export function toggleSort(current: SortState, key: SortKey): SortState {
   return { key, dir: NUMERIC_SORT.has(key) ? "desc" : "asc" };
 }
 
-function leadingNumber(s: string): number | null {
-  const m = /^\s*(-?\d+(?:\.\d+)?)/.exec(s || "");
-  if (!m) return null;
-  const n = Number(m[1]);
-  return Number.isFinite(n) ? n : null;
-}
-
 function sortValue(a: Actuator, key: SortKey): string | number | null {
   switch (key) {
     case "spec":
       return specKind(a);
     case "vendor":
-      return a.vendor;
+      return vendorShort(a.vendor);
     case "model":
       return a.model;
     case "gear_type":
@@ -407,15 +506,15 @@ function sortValue(a: Actuator, key: SortKey): string | number | null {
       return a.mass_g;
     case "torque_density_Nm_per_kg":
       return a.torque_density_Nm_per_kg;
-    case "rated_speed_rpm":
-      return leadingNumber(a.rated_speed_rpm);
-    case "max_speed_rpm":
-      return leadingNumber(a.max_speed_rpm);
+    case "speed":
+      return shownSpeed(a).value;
     case "voltage_V":
-      return a.voltage_V;
+      return nominalVoltageValue(a.voltage_V);
     case "encoders": {
       const count = encoderCount(a);
-      return count === "unknown" ? null : count;
+      if (count === "unknown") return null;
+      if (count === "varies") return 1.5;
+      return count;
     }
     case "ip_rating":
       return a.ip_rating;
@@ -465,10 +564,14 @@ export function fmtUsd(n: number | null | undefined): string {
   return `$${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 }
 
-export function fmtRatio(n: number | null | undefined): string {
+export function fmtRatioNumber(n: number | null | undefined): string {
   if (n == null || Number.isNaN(n)) return "—";
-  const s = Number.isInteger(n) ? String(n) : fmtNum(n, 3);
-  return `${s}:1`;
+  return Number.isInteger(n) ? String(n) : fmtNum(n, 3);
+}
+
+export function fmtRatio(n: number | null | undefined): string {
+  const s = fmtRatioNumber(n);
+  return s === "—" ? s : `${s}:1`;
 }
 
 export function ynCompact(v: string): string {

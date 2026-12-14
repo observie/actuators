@@ -3,7 +3,7 @@ import {
   type Actuator,
   classKey,
   fmtKg,
-  encoderCount,
+  encoderLabel,
   fmtNum,
   fmtRatio,
   fmtSpeed,
@@ -18,6 +18,38 @@ type Props = {
   actuator: Actuator;
   onClose: () => void;
 };
+
+function sourceKind(type: string): string {
+  if (type === "vendor") return "Vendor source";
+  if (type === "reseller") return "Reseller source";
+  return "";
+}
+
+function SourceField({ actuator }: { actuator: Actuator }) {
+  const encoderUrl = safeHttpUrl(actuator.encoder_count_source);
+  const ipUrl = safeHttpUrl(actuator.ip_rating_source);
+  const kind = sourceKind(actuator.encoder_ip_source_type);
+  const note = (actuator.encoder_ip_source_note || "").trim();
+  const links = [encoderUrl, ipUrl && ipUrl !== encoderUrl ? ipUrl : null].filter((url): url is string => Boolean(url));
+  return (
+    <div className="detail-span">
+      <dt>Encoder / IP source</dt>
+      <dd>
+        {links.length ? (
+          links.map((url) => (
+            <a key={url} href={url} target="_blank" rel="noreferrer noopener">
+              Source
+            </a>
+          ))
+        ) : (
+          "—"
+        )}
+        {kind ? <span>{links.length ? " · " : ""}{kind}</span> : null}
+        {note ? <span className="source-note">{note}</span> : null}
+      </dd>
+    </div>
+  );
+}
 
 function Field({ label, value }: { label: string; value: string }) {
   return (
@@ -121,36 +153,17 @@ export function Detail({ actuator, onClose }: Props) {
 
         <h3>Electronics</h3>
         <dl className="detail-grid">
-          <Field
-            label="Encoders"
-            value={encoderCount(actuator) === "unknown" ? "—" : String(encoderCount(actuator))}
-          />
-          <Field label="Encoder detail" value={textOrDash(actuator.encoder)} />
-          <div>
-            <dt>Encoder count source</dt>
-            <dd>
-              {actuator.encoder_count_source ? (
-                <a href={actuator.encoder_count_source} target="_blank" rel="noreferrer noopener">
-                  Vendor document
-                </a>
-              ) : (
-                "—"
-              )}
-            </dd>
-          </div>
+          <Field label="Encoders" value={encoderLabel(actuator)} />
+          <Field label="Encoder detail" value={textOrDash(actuator.encoder_detail || actuator.encoder)} />
+          {actuator.encoder_variants ? <Field label="Encoder variants" value={actuator.encoder_variants} /> : null}
+          <SourceField actuator={actuator} />
           <Field label="IP rating" value={textOrDash(actuator.ip_rating)} />
-          <div>
-            <dt>IP rating source</dt>
-            <dd>
-              {actuator.ip_rating_source ? (
-                <a href={actuator.ip_rating_source} target="_blank" rel="noreferrer noopener">
-                  Vendor document
-                </a>
-              ) : (
-                "—"
-              )}
-            </dd>
-          </div>
+          {actuator.ip_note ? (
+            <div className="detail-span">
+              <dt>IP note</dt>
+              <dd>{actuator.ip_note}</dd>
+            </div>
+          ) : null}
           <Field label="Comms" value={textOrDash(actuator.comms)} />
           <Field label="Driver" value={ynLong(actuator.driver_integrated, "Integrated", "Not integrated")} />
         </dl>

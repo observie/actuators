@@ -61,18 +61,31 @@ export function Methodology({ updated }: Props) {
       </p>
       <h3>How to read the table</h3>
       <p>
-        Ratios from 40:1 to 50:1 are marked borderline on the ratio cell. Max speed is the output-side speed in rpm, as
-        the vendor published it, not a motor-side figure.
+        The table uses a short vendor name, the gear ratio as a number, one speed, and one nominal voltage. The detail
+        view keeps the full vendor name, the ratio with “:1”, both speeds, and the full voltage string. Ratios from
+        40:1 to 50:1 stay in the catalog and are called out in the detail view. Speeds are output-side rpm. The Speed
+        column is the rated speed. When rated speed was not stated, the cell shows max speed with a superscript m.
       </p>
       <p>
-        The Encoders column is a count: 1 is a single motor-side encoder, and 2 is dual (motor side and output side). A
-        dash means the vendor’s own page or manual did not state a count. A descriptive encoder note in the detail view
-        is not used as a count. When a count is filled, the detail view links the vendor document it came from.
+        The Encoders column is 1 for a single encoder and 2 for dual (motor side and output side). “1 or 2” means the
+        count depends on the variant; the variant list is in the detail view. A dash means the count was not stated. A
+        descriptive encoder note is not used as a count.
       </p>
       <p>
-        Water resistance is an IP rating only when the vendor states one for that model. A dash means none was stated.
-        The filter “IP65+” keeps stated codes of IP65 or higher (IP66, IP67, IP68). “IP67+” keeps IP67 or higher. A
-        rating on one variant is not copied onto another model.
+        The IP column is a rating only when a source states one for that model. A dash means none was stated. The
+        filter “IP65+” keeps stated codes of IP65 or higher (IP66, IP67, IP68). “IP67+” keeps IP67 or higher. A rating
+        on one variant is not copied onto another model.
+      </p>
+      <h3>Encoders and IP ratings</h3>
+      <p>
+        Encoder counts and IP ratings were checked per model against vendor pages and manuals. An authorised-distributor
+        copy of a vendor manual counts as a vendor source. Some counts come from reseller listings and are marked as
+        reseller in the detail view.
+      </p>
+      <p>
+        Damiao model names use “-2EC” for a dual encoder and “-1EC” for a single encoder. Daran PDA actuators are a
+        single encoder with multi-turn counting. CubeMars IP66 and MyActuator IP54 are customization offers only, so
+        they are not shown as ratings.
       </p>
     </section>
   );

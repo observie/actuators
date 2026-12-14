@@ -396,11 +396,12 @@ table {
   border-spacing: 0;
   width: max-content;
   min-width: 100%;
-  font-size: 12.5px;
-  line-height: 1.25;
+  font-size: 12px;
+  line-height: 1.2;
+  --pin-vendor: 8.15rem;
 }
 th, td {
-  padding: 3px 8px;
+  padding: 1px 4px;
   border-bottom: 1px solid var(--line);
   text-align: left;
   white-space: nowrap;
@@ -423,15 +424,15 @@ th button {
   display: inline-flex;
   gap: 4px;
 }
-td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 12px; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 11.5px; }
 .pin { position: sticky; z-index: 1; background: #fff; }
 th.pin { z-index: 4; background: #f3eee4; }
-.pin-vendor { left: 0; width: 11.5rem; min-width: 11.5rem; max-width: 11.5rem; }
-.pin-model { left: 11.5rem; min-width: 10.5rem; box-shadow: 8px 0 8px -8px rgba(28, 25, 22, 0.35); }
+.pin-vendor { left: 0; width: var(--pin-vendor); min-width: var(--pin-vendor); max-width: var(--pin-vendor); }
+.pin-model { left: var(--pin-vendor); min-width: 9rem; box-shadow: 8px 0 8px -8px rgba(28, 25, 22, 0.35); }
 .pin-vendor { overflow: hidden; text-overflow: ellipsis; }
 tbody tr:hover td.pin { background: #faf6ef; }
 tbody tr.selected td.pin { background: #f8e6da; }
-td.clip { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+td.clip { max-width: 7.25rem; overflow: hidden; text-overflow: ellipsis; }
 tbody tr { cursor: pointer; }
 tbody tr:hover td { background: #faf6ef; }
 tbody tr.selected td { background: #f8e6da; }
@@ -526,6 +527,9 @@ tbody tr.selected td:first-child { box-shadow: inset 3px 0 0 var(--copper); }
 }
 .detail-grid dt { color: var(--faint); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
 .detail-grid dd { margin: 0 0 4px; font-variant-numeric: tabular-nums; }
+.detail-span { grid-column: 1 / -1; }
+.detail-span a { margin-right: 8px; }
+.source-note { display: block; color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
 .notes { white-space: pre-wrap; }
 .fine { font-size: 0.85rem; margin: 8px 0 0; }
 

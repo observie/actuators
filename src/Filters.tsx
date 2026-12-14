@@ -33,7 +33,8 @@ const GEARS: { id: GearKey; label: string }[] = [
 const ENCODER_OPTIONS: { id: EncoderCount; label: string }[] = [
   { id: 1, label: "1" },
   { id: 2, label: "2" },
-  { id: "unknown", label: "Unknown" },
+  { id: "varies", label: "Varies" },
+  { id: "unknown", label: "Not stated" },
 ];
 
 const VOLTAGE_LABELS: Record<VoltageBucket, string> = {
@@ -192,7 +193,7 @@ export function Filters({ filters, shown, total, unpricedHidden, onChange, searc
         </fieldset>
         <fieldset
           className="chipset"
-          title="1 is a single motor-side encoder. 2 is dual (motor and output). Unknown means the source did not say. Leave all off to allow any."
+          title="1 is a single encoder. 2 is dual. Varies means the count is 1 or 2 depending on the variant. Not stated means the source did not give a count. Leave all off to allow any."
         >
           <legend>Encoders</legend>
           <div className="chips">

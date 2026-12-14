@@ -26,8 +26,13 @@ const required = [
   "encoder",
   "encoder_count",
   "encoder_count_source",
+  "encoder_detail",
+  "encoder_variants",
+  "encoder_ip_source_type",
+  "encoder_ip_source_note",
   "ip_rating",
   "ip_rating_source",
+  "ip_note",
   "comms",
   "driver_integrated",
   "hollow_shaft",
@@ -97,8 +102,24 @@ for (const row of data) {
     console.error(`encoder_count must be null, 1, or 2 on ${row.model}`);
     process.exit(1);
   }
-  if (row.encoder_count != null && !String(row.encoder_count_source || "").startsWith("http")) {
+  if (row.encoder_variants && row.encoder_count != null) {
+    console.error(`encoder_variants requires an empty encoder_count on ${row.model}`);
+    process.exit(1);
+  }
+  if (!["", "vendor", "reseller"].includes(row.encoder_ip_source_type)) {
+    console.error(`encoder_ip_source_type must be vendor, reseller, or empty on ${row.model}`);
+    process.exit(1);
+  }
+  if ((row.encoder_detail || row.encoder_variants || row.encoder_count != null) && !row.encoder_ip_source_type) {
+    console.error(`encoder_ip_source_type required on ${row.model}`);
+    process.exit(1);
+  }
+  if ((row.encoder_count != null || row.encoder_variants) && !String(row.encoder_count_source || "").startsWith("http")) {
     console.error(`encoder_count_source required on ${row.model}`);
+    process.exit(1);
+  }
+  if (typeof row.ip_note !== "string") {
+    console.error(`ip_note must be a string on ${row.model}`);
     process.exit(1);
   }
   if (row.ip_rating && !/^IP\d{2}$/.test(row.ip_rating)) {
