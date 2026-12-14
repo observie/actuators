@@ -193,7 +193,7 @@ export function Filters({ filters, shown, total, unpricedHidden, onChange, searc
         </fieldset>
         <fieldset
           className="chipset"
-          title="1 is a single encoder. 2 is dual. Varies means the count is 1 or 2 depending on the variant. Not stated means the source did not give a count. Leave all off to allow any."
+          title="1 is a single encoder. 2 is dual (motor and output). Varies means the count is 1-2 depending on the variant. Not stated means the source did not give a count. Leave all off to allow any."
         >
           <legend>Encoders</legend>
           <div className="chips">

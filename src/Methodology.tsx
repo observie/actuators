@@ -67,7 +67,7 @@ export function Methodology({ updated }: Props) {
         column is the rated speed. When rated speed was not stated, the cell shows max speed with a superscript m.
       </p>
       <p>
-        The Encoders column is 1 for a single encoder and 2 for dual (motor side and output side). “1 or 2” means the
+        The Encoders column is 1 for a single encoder and 2 for dual (motor side and output side). “1-2” means the
         count depends on the variant; the variant list is in the detail view. A dash means the count was not stated. A
         descriptive encoder note is not used as a count.
       </p>

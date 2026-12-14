@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import {
   type Actuator,
   type SortKey,
@@ -28,15 +28,15 @@ type Props = {
 const COLS: { key: SortKey; label: string; num?: boolean; title?: string }[] = [
   { key: "vendor", label: "Vendor" },
   { key: "model", label: "Model" },
-  { key: "peak_torque_Nm", label: "Peak", num: true, title: "Peak torque, N·m" },
-  { key: "rated_torque_Nm", label: "Rated", num: true, title: "Rated torque, N·m" },
+  { key: "peak_torque_Nm", label: "Peak N·m", num: true, title: "Peak torque, N·m" },
+  { key: "rated_torque_Nm", label: "Rated N·m", num: true, title: "Rated torque, N·m" },
   { key: "mass_g", label: "kg", num: true, title: "Mass, kilograms" },
   { key: "gear_ratio", label: "Ratio", num: true, title: "Gear ratio" },
   { key: "torque_density_Nm_per_kg", label: "N·m/kg", num: true, title: "Peak torque per kilogram" },
-  { key: "speed", label: "Speed (rpm)", num: true, title: "Rated speed, rpm. Max speed in detail pane." },
+  { key: "speed", label: "Rated rpm", num: true, title: "Rated speed in rpm; values marked ᵐ are max/no-load speed because rated isn't stated" },
   { key: "voltage_V", label: "V", num: true, title: "Rated voltage. Full range in the detail pane." },
-  { key: "encoders", label: "Enc", num: true, title: "Encoder count. 1 is single, 2 is dual, 1 or 2 varies by variant." },
-  { key: "approx_price_USD", label: "$", num: true, title: "Approximate price, USD" },
+  { key: "encoders", label: "Enc", num: true, title: "Encoder count (2 = motor + output side)" },
+  { key: "approx_price_USD", label: "Price", num: true, title: "Approximate price, USD" },
   { key: "comms", label: "Comms", title: "Communication interface" },
   { key: "driver_integrated", label: "Drv", title: "Integrated driver" },
   { key: "hollow_shaft", label: "Hlw", title: "Hollow shaft" },
@@ -56,6 +56,11 @@ function HorizontalBar() {
 
     let lock = false;
     const place = () => {
+      const table = wrap.querySelector("table");
+      const vendor = wrap.querySelector("th.pin-vendor");
+      if (table instanceof HTMLElement && vendor instanceof HTMLElement) {
+        table.style.setProperty("--pin-vendor", `${vendor.offsetWidth}px`);
+      }
       const hidden = getComputedStyle(wrap).display === "none";
       const overflows = wrap.scrollWidth > wrap.clientWidth + 2;
       bar.hidden = hidden || !overflows;
@@ -80,6 +85,8 @@ function HorizontalBar() {
     place();
     const observer = new ResizeObserver(place);
     observer.observe(wrap);
+    const table = wrap.querySelector("table");
+    if (table) observer.observe(table);
     const onWheel = (event: WheelEvent) => {
       if (!event.shiftKey || event.deltaY === 0) return;
       if (wrap.scrollWidth <= wrap.clientWidth + 2) return;
@@ -108,13 +115,12 @@ function HorizontalBar() {
   );
 }
 
-function colClass(col: { key: SortKey; num?: boolean }, clipLong = false): string | undefined {
-  const names: string[] = [];
+function colClass(col: { key: SortKey; num?: boolean }): string | undefined {
+  const names = ["fit"];
   if (col.num) names.push("num");
   if (col.key === "vendor") names.push("pin", "pin-vendor");
   if (col.key === "model") names.push("pin", "pin-model");
-  if (clipLong && col.key === "comms") names.push("clip");
-  return names.length ? names.join(" ") : undefined;
+  return names.join(" ");
 }
 
 function cell(a: Actuator, key: SortKey): { node: ReactNode; title?: string } {
@@ -151,7 +157,7 @@ function cell(a: Actuator, key: SortKey): { node: ReactNode; title?: string } {
     case "encoders": {
       const label = encoderLabel(a);
       const title =
-        label === "1 or 2"
+        label === "1-2"
           ? a.encoder_variants || "Count depends on the variant"
           : label === "—"
             ? "Not stated"
@@ -175,6 +181,20 @@ function cell(a: Actuator, key: SortKey): { node: ReactNode; title?: string } {
 }
 
 export function Table({ rows, sort, selected, onSort, onSortState, onSelect }: Props) {
+  const tableRef = useRef<HTMLTableElement>(null);
+  useLayoutEffect(() => {
+    const table = tableRef.current;
+    if (!table) return;
+    const sync = () => {
+      const vendor = table.querySelector("th.pin-vendor");
+      if (vendor instanceof HTMLElement) table.style.setProperty("--pin-vendor", `${vendor.offsetWidth}px`);
+    };
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(table);
+    return () => observer.disconnect();
+  }, [rows]);
+
   return (
     <section id="catalog" className="catalog" aria-labelledby="catalog-title">
       <div className="catalog-head">
@@ -205,7 +225,7 @@ export function Table({ rows, sort, selected, onSort, onSortState, onSelect }: P
       <div className="table-scroll">
         <HorizontalBar />
         <div className="table-wrap">
-        <table>
+        <table ref={tableRef}>
           <thead>
             <tr>
               {COLS.map((col) => {
@@ -236,7 +256,7 @@ export function Table({ rows, sort, selected, onSort, onSortState, onSelect }: P
                   {COLS.map((col) => {
                     const shown = cell(row, col.key);
                     return (
-                      <td key={col.key} className={colClass(col, true)} title={shown.title}>
+                      <td key={col.key} className={colClass(col)} title={shown.title}>
                         {shown.node}
                       </td>
                     );
@@ -282,7 +302,7 @@ export function Table({ rows, sort, selected, onSort, onSortState, onSelect }: P
                   <dd>{encoderLabel(row)}</dd>
                 </div>
                 <div>
-                  <dt title="Rated speed, rpm. Max speed in detail pane.">Speed (rpm)</dt>
+                  <dt title="Rated speed in rpm; values marked ᵐ are max/no-load speed because rated isn't stated">Rated rpm</dt>
                   <dd title={shownSpeed(row).title}>{shownSpeed(row).text}</dd>
                 </div>
                 <div>

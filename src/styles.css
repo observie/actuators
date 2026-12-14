@@ -394,18 +394,23 @@ a:hover { color: #8c3418; }
 table {
   border-collapse: separate;
   border-spacing: 0;
+  table-layout: auto;
   width: max-content;
-  min-width: 100%;
   font-size: 12px;
   line-height: 1.2;
-  --pin-vendor: 8.15rem;
+  --pin-vendor: 0px;
 }
 th, td {
-  padding: 1px 4px;
+  padding: 1px 2px;
   border-bottom: 1px solid var(--line);
   text-align: left;
   white-space: nowrap;
   vertical-align: middle;
+}
+th.fit, td.fit {
+  width: max-content;
+  min-width: max-content;
+  max-width: max-content;
 }
 th {
   position: sticky;
@@ -422,17 +427,17 @@ th button {
   font: inherit;
   font-weight: 700;
   display: inline-flex;
-  gap: 4px;
+  gap: 2px;
+  white-space: nowrap;
 }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 11.5px; }
+th.num button { font-family: var(--sans); }
 .pin { position: sticky; z-index: 1; background: #fff; }
 th.pin { z-index: 4; background: #f3eee4; }
-.pin-vendor { left: 0; width: var(--pin-vendor); min-width: var(--pin-vendor); max-width: var(--pin-vendor); }
-.pin-model { left: var(--pin-vendor); min-width: 9rem; box-shadow: 8px 0 8px -8px rgba(28, 25, 22, 0.35); }
-.pin-vendor { overflow: hidden; text-overflow: ellipsis; }
+.pin-vendor { left: 0; }
+.pin-model { left: var(--pin-vendor); box-shadow: 8px 0 8px -8px rgba(28, 25, 22, 0.35); }
 tbody tr:hover td.pin { background: #faf6ef; }
 tbody tr.selected td.pin { background: #f8e6da; }
-td.clip { max-width: 7.25rem; overflow: hidden; text-overflow: ellipsis; }
 tbody tr { cursor: pointer; }
 tbody tr:hover td { background: #faf6ef; }
 tbody tr.selected td { background: #f8e6da; }

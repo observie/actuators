@@ -189,7 +189,7 @@ export function encoderCount(row: Actuator): EncoderCount {
 
 export function encoderLabel(row: Actuator): string {
   const count = encoderCount(row);
-  if (count === "varies") return "1 or 2";
+  if (count === "varies") return "1-2";
   if (count === "unknown") return "—";
   return String(count);
 }
