@@ -10,7 +10,6 @@ import {
   fmtRatio,
   fmtUsd,
   idOf,
-  specKind,
   textOrDash,
   ynCompact,
 } from "./model";
@@ -25,7 +24,6 @@ type Props = {
 };
 
 const COLS: { key: SortKey; label: string; num?: boolean }[] = [
-  { key: "spec", label: "Source" },
   { key: "vendor", label: "Vendor" },
   { key: "model", label: "Model" },
   { key: "gear_type", label: "Gear" },
@@ -43,27 +41,10 @@ const COLS: { key: SortKey; label: string; num?: boolean }[] = [
   { key: "approx_price_USD", label: "Price", num: true },
 ];
 
-function Badge({ actuator }: { actuator: Actuator }) {
-  const kind = specKind(actuator);
-  if (kind === "vendor") {
-    return (
-      <span className="badge badge-vendor" title={actuator.spec_source}>
-        Vendor
-      </span>
-    );
-  }
-  return (
-    <span className="badge badge-reseller" title={actuator.spec_source}>
-      Reseller
-      <span className="badge-sub">unverified</span>
-    </span>
-  );
-}
-
 function cell(a: Actuator, key: SortKey): { node: ReactNode; title?: string } {
   switch (key) {
     case "spec":
-      return { node: <Badge actuator={a} />, title: a.spec_source };
+      return { node: textOrDash(a.spec_source), title: a.spec_source };
     case "vendor":
       return { node: a.vendor };
     case "model":
@@ -109,14 +90,7 @@ export function Table({ rows, sort, selected, onSort, onSortState, onSelect }: P
     <section id="catalog" className="catalog" aria-labelledby="catalog-title">
       <div className="catalog-head">
         <h2 id="catalog-title">Catalog</h2>
-        <p className="source-key">
-          <span className="badge badge-vendor">Vendor</span> read from the vendor’s page, manual, or README.{" "}
-          <span className="badge badge-reseller">
-            Reseller<span className="badge-sub">unverified</span>
-          </span>{" "}
-          taken from a reseller listing and not checked against a vendor datasheet. Ratios from 40:1 to 50:1 are marked
-          borderline.
-        </p>
+        <p className="source-key">Ratios from 40:1 to 50:1 are marked borderline. Spec source is in each row’s detail.</p>
       </div>
 
       <label className="mobile-sort">
@@ -195,10 +169,11 @@ export function Table({ rows, sort, selected, onSort, onSortState, onSelect }: P
               className={id === selected ? "card selected" : "card"}
               onClick={() => onSelect(id)}
             >
-              <div className="card-top">
-                <Badge actuator={row} />
-                {classKey(row) === "border" && <span className="tag-border">40–50:1</span>}
-              </div>
+              {classKey(row) === "border" && (
+                <div className="card-top">
+                  <span className="tag-border">40–50:1</span>
+                </div>
+              )}
               <h3>{row.model}</h3>
               <p className="card-vendor">{row.vendor}</p>
               <dl className="card-stats">
