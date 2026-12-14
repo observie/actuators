@@ -122,9 +122,7 @@ a:hover { color: #8c3418; }
 }
 
 .filters {
-  position: sticky;
-  top: 0;
-  z-index: 20;
+  position: static;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -206,6 +204,29 @@ a:hover { color: #8c3418; }
   margin: 0;
   padding: 0;
   min-width: 0;
+}
+.vendor-set { width: 100%; }
+.chipset legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.legend-actions { display: inline-flex; gap: 8px; }
+.text-link {
+  border: 0;
+  background: transparent;
+  color: var(--copper);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 0;
+}
+.vendor-chip { font-size: 13px; padding: 4px 8px; }
+.chip-count {
+  margin-left: 5px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.72;
 }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip {

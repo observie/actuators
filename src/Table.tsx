@@ -4,10 +4,11 @@ import {
   type SortKey,
   type SortState,
   classKey,
-  classLabel,
+  encoderCount,
   fmtKg,
   fmtNum,
   fmtRatio,
+  fmtSpeed,
   fmtUsd,
   idOf,
   textOrDash,
@@ -28,13 +29,13 @@ const COLS: { key: SortKey; label: string; num?: boolean }[] = [
   { key: "model", label: "Model" },
   { key: "gear_type", label: "Gear" },
   { key: "gear_ratio", label: "Ratio", num: true },
-  { key: "qdd_class", label: "Class" },
   { key: "peak_torque_Nm", label: "Peak N·m", num: true },
   { key: "rated_torque_Nm", label: "Rated N·m", num: true },
   { key: "mass_g", label: "Mass kg", num: true },
   { key: "torque_density_Nm_per_kg", label: "N·m/kg", num: true },
-  { key: "max_speed_rpm", label: "Max speed" },
+  { key: "max_speed_rpm", label: "Max speed (rpm)" },
   { key: "voltage_V", label: "Voltage" },
+  { key: "encoders", label: "Encoders", num: true },
   { key: "comms", label: "Comms" },
   { key: "driver_integrated", label: "Driver" },
   { key: "hollow_shaft", label: "Hollow" },
@@ -61,7 +62,7 @@ function cell(a: Actuator, key: SortKey): { node: ReactNode; title?: string } {
         ),
       };
     case "qdd_class":
-      return { node: classLabel(a), title: a.qdd_class };
+      return { node: a.qdd_class, title: a.qdd_class };
     case "peak_torque_Nm":
       return { node: fmtNum(a.peak_torque_Nm) };
     case "rated_torque_Nm":
@@ -71,9 +72,13 @@ function cell(a: Actuator, key: SortKey): { node: ReactNode; title?: string } {
     case "torque_density_Nm_per_kg":
       return { node: fmtNum(a.torque_density_Nm_per_kg) };
     case "max_speed_rpm":
-      return { node: textOrDash(a.max_speed_rpm), title: a.max_speed_rpm };
+      return { node: fmtSpeed(a.max_speed_rpm), title: a.max_speed_rpm ? `${a.max_speed_rpm} rpm, output side` : undefined };
     case "voltage_V":
       return { node: textOrDash(a.voltage_V), title: a.voltage_V };
+    case "encoders": {
+      const count = encoderCount(a.encoder);
+      return { node: count === "unknown" ? "—" : String(count), title: a.encoder || "Encoder count not stated" };
+    }
     case "comms":
       return { node: textOrDash(a.comms), title: a.comms };
     case "driver_integrated":
@@ -90,7 +95,11 @@ export function Table({ rows, sort, selected, onSort, onSortState, onSelect }: P
     <section id="catalog" className="catalog" aria-labelledby="catalog-title">
       <div className="catalog-head">
         <h2 id="catalog-title">Catalog</h2>
-        <p className="source-key">Ratios from 40:1 to 50:1 are marked borderline. Spec source is in each row’s detail.</p>
+        <p className="source-key">
+          Ratios from 40:1 to 50:1 are marked borderline. Max speed is output-side rpm as published. Encoders: 1 is a
+          single motor-side encoder, 2 is dual (motor and output). A dash means the source did not say. Spec source is
+          in each row’s detail.
+        </p>
       </div>
 
       <label className="mobile-sort">
@@ -192,6 +201,14 @@ export function Table({ rows, sort, selected, onSort, onSortState, onSelect }: P
                 <div>
                   <dt>Price</dt>
                   <dd>{fmtUsd(row.approx_price_USD)}</dd>
+                </div>
+                <div>
+                  <dt>Encoders</dt>
+                  <dd>{encoderCount(row.encoder) === "unknown" ? "—" : encoderCount(row.encoder)}</dd>
+                </div>
+                <div>
+                  <dt>Max speed</dt>
+                  <dd>{fmtSpeed(row.max_speed_rpm)}</dd>
                 </div>
               </dl>
               <p className="card-meta">

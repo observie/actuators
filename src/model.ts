@@ -132,12 +132,74 @@ export const catalogStats = {
   resellerSourced: actuators.filter((a) => specKind(a) === "reseller").length,
 };
 
+export type EncoderCount = 1 | 2 | "unknown";
+
+/** 2 when the source says dual, 1 when it says single, otherwise unknown. */
+export function encoderCount(encoder: string): EncoderCount {
+  const text = (encoder || "").trim().toLowerCase();
+  if (!text) return "unknown";
+  if (/\bdual\b/.test(text)) return 2;
+  if (/\bsingle\b/.test(text)) return 1;
+  return "unknown";
+}
+
+export const VOLTAGE_BUCKETS = ["24", "36", "48", "other", "unstated"] as const;
+export type VoltageBucket = (typeof VOLTAGE_BUCKETS)[number];
+
+const COMMON_VOLTS = [24, 36, 48];
+
+function voltageNumbers(text: string): number[] {
+  return [...text.matchAll(/\d+(?:\.\d+)?/g)].map((match) => Number(match[0]));
+}
+
+/**
+ * Buckets a stated supply. A parenthetical or bare dash range matches every
+ * common bus inside that window. "24 / 48" matches 24 and 48 only.
+ * A stated voltage outside 24, 36, and 48 V is "other".
+ */
+export function voltageBuckets(raw: string): VoltageBucket[] {
+  const text = (raw || "").trim();
+  if (!text) return ["unstated"];
+  let covered: number[] = [];
+  const paren = /\(([^)]*)\)/.exec(text);
+  if (paren) {
+    const inside = voltageNumbers(paren[1]);
+    if (inside.length >= 2) {
+      const lo = Math.min(...inside);
+      const hi = Math.max(...inside);
+      covered = COMMON_VOLTS.filter((volt) => volt >= lo - 0.05 && volt <= hi + 0.05);
+    }
+  } else if (/^\d+(?:\.\d+)?\s*-\s*\d+(?:\.\d+)?$/.test(text)) {
+    const inside = voltageNumbers(text);
+    const lo = Math.min(...inside);
+    const hi = Math.max(...inside);
+    covered = COMMON_VOLTS.filter((volt) => volt >= lo - 0.05 && volt <= hi + 0.05);
+  } else {
+    const listed = voltageNumbers(text.replace(/\([^)]*\)/g, " "));
+    covered = COMMON_VOLTS.filter((volt) => listed.some((value) => Math.abs(value - volt) < 0.05));
+  }
+  const buckets: VoltageBucket[] = [];
+  if (covered.includes(24)) buckets.push("24");
+  if (covered.includes(36)) buckets.push("36");
+  if (covered.includes(48)) buckets.push("48");
+  if (!buckets.length) buckets.push("other");
+  return buckets;
+}
+
+export function fmtSpeed(raw: string): string {
+  const text = (raw || "").trim();
+  if (!text) return "—";
+  if (/rpm/i.test(text)) return text;
+  return `${text} rpm`;
+}
+
 export interface FilterState {
   query: string;
-  vendors: string[];
+  vendors: string[] | null;
   gears: GearKey[];
   comms: CommsTag[];
-  source: "all" | SpecKind;
+  encoders: Array<1 | 2 | "unknown">;
+  voltages: VoltageBucket[];
   klass: "all" | ClassKey;
   torqueMin: string;
   torqueMax: string;
@@ -150,10 +212,11 @@ export interface FilterState {
 export function emptyFilters(): FilterState {
   return {
     query: "",
-    vendors: [],
+    vendors: null,
     gears: [],
     comms: [],
-    source: "all",
+    encoders: [],
+    voltages: [],
     klass: "all",
     torqueMin: "",
     torqueMax: "",
@@ -216,13 +279,14 @@ export function matches(a: Actuator, f: FilterState): boolean {
     const hay = haystack(a);
     if (tokens.some((t) => !hay.includes(t))) return false;
   }
-  if (f.vendors.length && !f.vendors.includes(a.vendor)) return false;
+  if (f.vendors && !f.vendors.includes(a.vendor)) return false;
   if (f.gears.length && !f.gears.includes(gearKey(a))) return false;
   if (f.comms.length) {
     const tags = commsTags(a.comms);
     if (!f.comms.some((c) => tags.includes(c))) return false;
   }
-  if (f.source !== "all" && specKind(a) !== f.source) return false;
+  if (f.encoders.length && !f.encoders.includes(encoderCount(a.encoder))) return false;
+  if (f.voltages.length && !f.voltages.some((bucket) => voltageBuckets(a.voltage_V).includes(bucket))) return false;
   if (f.klass !== "all" && classKey(a) !== f.klass) return false;
   const tMin = numOrNull(f.torqueMin);
   const tMax = numOrNull(f.torqueMax);
@@ -250,6 +314,7 @@ export type SortKey =
   | "torque_density_Nm_per_kg"
   | "max_speed_rpm"
   | "voltage_V"
+  | "encoders"
   | "comms"
   | "driver_integrated"
   | "hollow_shaft"
@@ -267,6 +332,7 @@ const NUMERIC_SORT = new Set<SortKey>([
   "mass_g",
   "torque_density_Nm_per_kg",
   "max_speed_rpm",
+  "encoders",
   "approx_price_USD",
 ]);
 
@@ -308,6 +374,10 @@ function sortValue(a: Actuator, key: SortKey): string | number | null {
       return leadingNumber(a.max_speed_rpm);
     case "voltage_V":
       return a.voltage_V;
+    case "encoders": {
+      const count = encoderCount(a.encoder);
+      return count === "unknown" ? null : count;
+    }
     case "comms":
       return a.comms;
     case "driver_integrated":

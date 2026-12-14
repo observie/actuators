@@ -1,10 +1,12 @@
-import { useEffect, useId, useRef, useState } from "react";
 import type { RefObject } from "react";
 import {
   COMMS,
   type CommsTag,
+  type EncoderCount,
   type FilterState,
   type GearKey,
+  type VoltageBucket,
+  VOLTAGE_BUCKETS,
   emptyFilters,
   filtersActive,
   vendorModelCounts,
@@ -27,35 +29,29 @@ const GEARS: { id: GearKey; label: string }[] = [
   { id: "unstated", label: "Unstated" },
 ];
 
+const ENCODER_OPTIONS: { id: EncoderCount; label: string }[] = [
+  { id: 1, label: "1" },
+  { id: 2, label: "2" },
+  { id: "unknown", label: "Unknown" },
+];
+
+const VOLTAGE_LABELS: Record<VoltageBucket, string> = {
+  "24": "24 V",
+  "36": "36 V",
+  "48": "48 V",
+  other: "Other",
+  unstated: "Unstated",
+};
+
 export function Filters({ filters, shown, total, unpricedHidden, onChange, onDownload, searchRef }: Props) {
-  const vendorMenuId = useId();
-  const [vendorOpen, setVendorOpen] = useState(false);
-  const vendorRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!vendorOpen) return;
-    function onDoc(event: MouseEvent) {
-      if (!vendorRef.current?.contains(event.target as Node)) setVendorOpen(false);
-    }
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setVendorOpen(false);
-    }
-    document.addEventListener("mousedown", onDoc);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDoc);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [vendorOpen]);
-
   function patch(partial: Partial<FilterState>) {
     onChange({ ...filters, ...partial });
   }
 
   function toggleVendor(vendor: string) {
-    const current = filters.vendors.length === 0 ? [...vendors] : filters.vendors;
+    const current = filters.vendors === null ? [...vendors] : filters.vendors;
     const next = current.includes(vendor) ? current.filter((item) => item !== vendor) : [...current, vendor];
-    patch({ vendors: next.length === vendors.length ? [] : next });
+    patch({ vendors: next.length === vendors.length ? null : next });
   }
 
   function toggleGear(gear: GearKey) {
@@ -68,12 +64,15 @@ export function Filters({ filters, shown, total, unpricedHidden, onChange, onDow
     patch({ comms: has ? filters.comms.filter((item) => item !== tag) : [...filters.comms, tag] });
   }
 
-  const vendorLabel =
-    filters.vendors.length === 0
-      ? "All vendors"
-      : filters.vendors.length === 1
-        ? filters.vendors[0]
-        : `${filters.vendors.length} vendors`;
+  function toggleEncoder(id: EncoderCount) {
+    const has = filters.encoders.includes(id);
+    patch({ encoders: has ? filters.encoders.filter((item) => item !== id) : [...filters.encoders, id] });
+  }
+
+  function toggleVoltage(bucket: VoltageBucket) {
+    const has = filters.voltages.includes(bucket);
+    patch({ voltages: has ? filters.voltages.filter((item) => item !== bucket) : [...filters.voltages, bucket] });
+  }
 
   const active = filtersActive(filters);
 
@@ -96,52 +95,6 @@ export function Filters({ filters, shown, total, unpricedHidden, onChange, onDow
             onChange={(event) => patch({ query: event.target.value })}
           />
         </label>
-        <div className="field vendor-field" ref={vendorRef}>
-          <span id={`${vendorMenuId}-label`}>Vendor</span>
-          <button
-            type="button"
-            className="menu-btn"
-            aria-haspopup="listbox"
-            aria-expanded={vendorOpen}
-            aria-labelledby={`${vendorMenuId}-label`}
-            onClick={() => setVendorOpen((open) => !open)}
-          >
-            {vendorLabel}
-          </button>
-          {vendorOpen && (
-            <div className="menu-panel" role="listbox" aria-multiselectable="true" aria-label="Vendors">
-              <button type="button" className="menu-clear" onClick={() => patch({ vendors: [] })}>
-                All vendors
-              </button>
-              {vendors.map((vendor) => {
-                const checked = filters.vendors.length === 0 || filters.vendors.includes(vendor);
-                return (
-                  <label key={vendor} className="menu-option">
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => toggleVendor(vendor)}
-                    />
-                    <span>{vendor}</span>
-                    <span className="menu-count">{vendorModelCounts[vendor]}</span>
-                  </label>
-                );
-              })}
-            </div>
-          )}
-        </div>
-        <label className="field">
-          <span>Spec source</span>
-          <select
-            value={filters.source}
-            data-testid="source"
-            onChange={(event) => patch({ source: event.target.value as FilterState["source"] })}
-          >
-            <option value="all">Any source</option>
-            <option value="vendor">Vendor</option>
-            <option value="reseller">Reseller, unverified</option>
-          </select>
-        </label>
         <label className="field">
           <span>Ratio class</span>
           <select
@@ -155,6 +108,38 @@ export function Filters({ filters, shown, total, unpricedHidden, onChange, onDow
           </select>
         </label>
       </div>
+
+      <fieldset className="chipset vendor-set">
+        <legend>
+          Vendors
+          <span className="legend-actions">
+            <button type="button" className="text-link" onClick={() => patch({ vendors: null })}>
+              All
+            </button>
+            <button type="button" className="text-link" onClick={() => patch({ vendors: [] })}>
+              Clear
+            </button>
+          </span>
+        </legend>
+        <div className="chips" role="group" aria-label="Vendors">
+          {vendors.map((vendor) => {
+            const on = filters.vendors === null || filters.vendors.includes(vendor);
+            return (
+              <button
+                key={vendor}
+                type="button"
+                className="chip vendor-chip"
+                aria-pressed={on}
+                data-testid={`vendor-${vendor}`}
+                onClick={() => toggleVendor(vendor)}
+              >
+                {vendor}
+                <span className="chip-count">{vendorModelCounts[vendor]}</span>
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
 
       <div className="filter-row">
         <fieldset className="chipset">
@@ -186,6 +171,46 @@ export function Filters({ filters, shown, total, unpricedHidden, onChange, onDow
                 onClick={() => toggleGear(gear.id)}
               >
                 {gear.label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset
+          className="chipset"
+          title="1 is a single motor-side encoder. 2 is dual (motor and output). Unknown means the source did not say. Leave all off to allow any."
+        >
+          <legend>Encoders</legend>
+          <div className="chips">
+            {ENCODER_OPTIONS.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                className="chip"
+                aria-pressed={filters.encoders.includes(option.id)}
+                data-testid={`encoder-${option.id}`}
+                onClick={() => toggleEncoder(option.id)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset
+          className="chipset"
+          title="A row matches when that voltage is inside its stated supply window. 24/48 matches 24 V and 48 V. A dash range such as 10-44 matches every common bus inside it. Other is a stated voltage outside 24, 36, and 48 V."
+        >
+          <legend>Voltage</legend>
+          <div className="chips">
+            {VOLTAGE_BUCKETS.map((bucket) => (
+              <button
+                key={bucket}
+                type="button"
+                className="chip"
+                aria-pressed={filters.voltages.includes(bucket)}
+                data-testid={`voltage-${bucket}`}
+                onClick={() => toggleVoltage(bucket)}
+              >
+                {VOLTAGE_LABELS[bucket]}
               </button>
             ))}
           </div>
