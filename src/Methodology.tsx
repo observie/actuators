@@ -35,11 +35,9 @@ export function Methodology({ updated }: Props) {
       </p>
       <h3>Spec source</h3>
       <p>
-        A Vendor badge means the figures were read from the vendor’s own page, manual, or README. A Reseller badge
-        means the figures come from a reseller listing (a public catalog dated 2026-12-07) and were not checked against
-        a vendor datasheet for that row. A few reseller rows were spot-checked; the badge stays Reseller unless the
-        row’s <code>spec_source</code> says vendor. The full source string is on the badge tooltip and in the detail
-        view.
+        The provenance line in the detail view records where the figures were read. A vendor source is the vendor’s
+        own page, manual, or README. A reseller source is a reseller listing that was not checked against a vendor
+        datasheet for that row. The full source string is in the detail view.
       </p>
       <h3>Names</h3>
       <p>

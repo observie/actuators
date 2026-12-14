@@ -9,7 +9,6 @@ import {
   fmtSpeed,
   fmtUsd,
   safeHttpUrl,
-  specKind,
   textOrDash,
   ynLong,
 } from "./model";
@@ -100,7 +99,6 @@ function Field({ label, value }: { label: string; value: string }) {
 export function Detail({ actuator, onClose }: Props) {
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
-  const kind = specKind(actuator);
   const product = safeHttpUrl(actuator.product_url);
   const datasheet = safeHttpUrl(actuator.datasheet_url);
 
@@ -122,16 +120,6 @@ export function Detail({ actuator, onClose }: Props) {
       <aside className="detail" role="dialog" aria-labelledby={titleId} data-testid="detail">
         <div className="detail-top">
           <div>
-            {kind === "vendor" ? (
-              <span className="badge badge-vendor" title={actuator.spec_source}>
-                Vendor
-              </span>
-            ) : (
-              <span className="badge badge-reseller" title={actuator.spec_source}>
-                Reseller
-                <span className="badge-sub">unverified</span>
-              </span>
-            )}
             {classKey(actuator) === "border" && <span className="tag-border">40–50:1</span>}
           </div>
           <button ref={closeRef} type="button" className="btn secondary" onClick={onClose}>

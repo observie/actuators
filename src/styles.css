@@ -7,10 +7,6 @@
   --line: #ddd4c4;
   --line-strong: #1c1916;
   --copper: #b8431f;
-  --green: #145c38;
-  --green-bg: #e3f2e9;
-  --amber: #8a4b08;
-  --amber-bg: #f8ecd4;
   --sans: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace;
   color-scheme: light;
@@ -323,25 +319,6 @@ a:hover { color: #8c3418; }
 }
 .source-key { max-width: 78ch; font-size: 0.92rem; }
 
-.badge {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-  line-height: 1.15;
-  border-radius: 7px;
-  padding: 3px 7px;
-  font-size: 12px;
-  font-weight: 750;
-  white-space: nowrap;
-}
-.badge-sub {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.badge-vendor { background: var(--green-bg); color: var(--green); }
-.badge-reseller { background: var(--amber-bg); color: var(--amber); }
 .tag-border {
   display: inline-flex;
   margin-left: 6px;
@@ -353,8 +330,6 @@ a:hover { color: #8c3418; }
   color: #7a4a10;
   vertical-align: middle;
 }
-.source-key .badge { vertical-align: middle; margin: 0 2px; }
-
 .table-wrap {
   margin-top: 8px;
   max-width: 100%;
