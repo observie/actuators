@@ -248,14 +248,26 @@ export function emptyFilters(): FilterState {
   };
 }
 
+export function activeFilterCount(f: FilterState): number {
+  let n = 0;
+  if (f.query.trim()) n += 1;
+  if (f.vendors !== null) n += 1;
+  if (f.gears.length) n += 1;
+  if (f.comms.length) n += 1;
+  if (f.encoders.length) n += 1;
+  if (f.voltages.length) n += 1;
+  if (f.klass !== "all") n += 1;
+  if (f.torqueMin.trim() || f.torqueMax.trim()) n += 1;
+  if (f.massMax.trim()) n += 1;
+  if (f.priceMax.trim()) n += 1;
+  if (f.driver !== "all") n += 1;
+  if (f.hollow !== "all") n += 1;
+  if (f.ip !== "all") n += 1;
+  return n;
+}
+
 export function filtersActive(f: FilterState): boolean {
-  const e = emptyFilters();
-  return (Object.keys(e) as (keyof FilterState)[]).some((k) => {
-    const a = f[k];
-    const b = e[k];
-    if (Array.isArray(a) && Array.isArray(b)) return a.length !== 0;
-    return a !== b;
-  });
+  return activeFilterCount(f) > 0;
 }
 
 function numOrNull(s: string): number | null {

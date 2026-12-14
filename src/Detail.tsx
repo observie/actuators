@@ -138,7 +138,7 @@ export function Detail({ actuator, onClose }: Props) {
               )}
             </dd>
           </div>
-          <Field label="Water resistance" value={textOrDash(actuator.ip_rating)} />
+          <Field label="IP rating" value={textOrDash(actuator.ip_rating)} />
           <div>
             <dt>IP rating source</dt>
             <dd>

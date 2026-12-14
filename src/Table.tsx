@@ -24,10 +24,9 @@ type Props = {
   onSelect: (id: string) => void;
 };
 
-const COLS: { key: SortKey; label: string; num?: boolean }[] = [
+const COLS: { key: SortKey; label: string; num?: boolean; title?: string }[] = [
   { key: "vendor", label: "Vendor" },
   { key: "model", label: "Model" },
-  { key: "gear_type", label: "Gear" },
   { key: "gear_ratio", label: "Ratio", num: true },
   { key: "peak_torque_Nm", label: "Peak N·m", num: true },
   { key: "rated_torque_Nm", label: "Rated N·m", num: true },
@@ -36,11 +35,12 @@ const COLS: { key: SortKey; label: string; num?: boolean }[] = [
   { key: "max_speed_rpm", label: "Max speed (rpm)" },
   { key: "voltage_V", label: "Voltage" },
   { key: "encoders", label: "Encoders", num: true },
-  { key: "ip_rating", label: "Water resistance" },
   { key: "comms", label: "Comms" },
   { key: "driver_integrated", label: "Driver" },
   { key: "hollow_shaft", label: "Hollow" },
+  { key: "gear_type", label: "Gear" },
   { key: "approx_price_USD", label: "Price", num: true },
+  { key: "ip_rating", label: "IP", title: "Water/dust resistance (IP rating)" },
 ];
 
 function cell(a: Actuator, key: SortKey): { node: ReactNode; title?: string } {
@@ -132,7 +132,7 @@ export function Table({ rows, sort, selected, onSort, onSortState, onSelect }: P
                 const active = sort.key === col.key;
                 return (
                   <th key={col.key} scope="col" className={col.num ? "num" : undefined} aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}>
-                    <button type="button" onClick={() => onSort(col.key)}>
+                    <button type="button" title={col.title} onClick={() => onSort(col.key)}>
                       {col.label}
                       {active && <span aria-hidden="true">{sort.dir === "asc" ? " ↑" : " ↓"}</span>}
                     </button>
@@ -200,25 +200,30 @@ export function Table({ rows, sort, selected, onSort, onSortState, onSelect }: P
                   <dd>{fmtRatio(row.gear_ratio)}</dd>
                 </div>
                 <div>
-                  <dt>Price</dt>
-                  <dd>{fmtUsd(row.approx_price_USD)}</dd>
-                </div>
-                <div>
                   <dt>Encoders</dt>
                   <dd>{encoderCount(row) === "unknown" ? "—" : encoderCount(row)}</dd>
-                </div>
-                <div>
-                  <dt>IP</dt>
-                  <dd>{textOrDash(row.ip_rating)}</dd>
                 </div>
                 <div>
                   <dt>Max speed</dt>
                   <dd>{fmtSpeed(row.max_speed_rpm)}</dd>
                 </div>
+                <div>
+                  <dt>Comms</dt>
+                  <dd>{textOrDash(row.comms)}</dd>
+                </div>
+                <div>
+                  <dt>Gear</dt>
+                  <dd>{textOrDash(row.gear_type)}</dd>
+                </div>
+                <div>
+                  <dt>Price</dt>
+                  <dd>{fmtUsd(row.approx_price_USD)}</dd>
+                </div>
+                <div>
+                  <dt title="Water/dust resistance (IP rating)">IP</dt>
+                  <dd>{textOrDash(row.ip_rating)}</dd>
+                </div>
               </dl>
-              <p className="card-meta">
-                {textOrDash(row.gear_type)} · {textOrDash(row.comms)}
-              </p>
             </article>
           );
         })}

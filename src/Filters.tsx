@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { RefObject } from "react";
 import {
   COMMS,
@@ -7,6 +8,7 @@ import {
   type GearKey,
   type VoltageBucket,
   VOLTAGE_BUCKETS,
+  activeFilterCount,
   emptyFilters,
   filtersActive,
   vendorModelCounts,
@@ -74,15 +76,23 @@ export function Filters({ filters, shown, total, unpricedHidden, onChange, searc
   }
 
   const active = filtersActive(filters);
+  const activeCount = activeFilterCount(filters);
+  const [open, setOpen] = useState(true);
 
   return (
-    <details className="filters">
-      <summary>
-        Filters
+    <div className="filters">
+      <button
+        type="button"
+        className="filter-toggle"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <span>{open ? "Hide filters ▲" : `Show filters${activeCount ? ` (${activeCount} active)` : ""} ▼`}</span>
         <span className="summary-count">
           {shown} of {total}
         </span>
-      </summary>
+      </button>
+    {open ? (
     <form
       onSubmit={(event) => event.preventDefault()}
       aria-label="Filter actuators"
@@ -291,7 +301,7 @@ export function Filters({ filters, shown, total, unpricedHidden, onChange, searc
           </select>
         </label>
         <label className="field">
-          <span>Water resistance</span>
+          <span title="Water/dust resistance (IP rating)">IP rating</span>
           <select
             value={filters.ip}
             data-testid="ip"
@@ -332,6 +342,7 @@ export function Filters({ filters, shown, total, unpricedHidden, onChange, searc
         </div>
       </div>
     </form>
-    </details>
+    ) : null}
+    </div>
   );
 }
