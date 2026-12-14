@@ -27,47 +27,19 @@ body {
   font-size: 16px;
   line-height: 1.45;
 }
+html { overflow-y: auto; }
 body.catalog-view {
-  height: 100dvh;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
+  height: auto;
+  overflow: visible;
 }
 body.catalog-view .site-header { padding: 10px 0 8px; }
 body.catalog-view .site-header h1 { margin: 2px 0 4px; }
 body.catalog-view .stats { margin-top: 6px; }
-body.catalog-view #root {
-  flex: 1 1 auto;
-  min-height: 0;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-body.catalog-view .site-header { flex: 0 0 auto; }
 body.catalog-view .page {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: hidden;
+  overflow: visible;
   padding-top: 8px;
   padding-bottom: 8px;
   gap: 8px;
-}
-body.catalog-view .catalog {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-body.catalog-view .catalog-head,
-body.catalog-view .mobile-sort,
-body.catalog-view .site-footer { flex: 0 0 auto; }
-body.catalog-view .table-wrap,
-body.catalog-view .cards {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: auto;
 }
 
 button, input, select { font: inherit; color: inherit; }
@@ -380,13 +352,14 @@ a:hover { color: #8c3418; }
 
 .table-wrap {
   margin-top: 8px;
-  overflow: auto;
+  overflow: visible;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: white;
 }
 table {
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   width: max-content;
   min-width: 100%;
   font-size: 12.5px;
@@ -402,9 +375,10 @@ th, td {
 th {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 2;
   background: #f3eee4;
   font-weight: 700;
+  box-shadow: inset 0 -1px 0 var(--line);
 }
 th button {
   background: none;
@@ -544,8 +518,7 @@ tbody tr.selected td:first-child { box-shadow: inset 3px 0 0 var(--copper); }
     display: grid;
     gap: 8px;
     margin-top: 8px;
-    overflow: auto;
-    flex: 1;
+    overflow: visible;
     align-content: start;
   }
   .mobile-sort {
