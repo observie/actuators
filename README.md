@@ -6,7 +6,7 @@ The page filters and sorts the catalog and shows per-model notes with product an
 
 ## Update the catalog
 
-Edit `data/actuators.json` only. The table, methodology date, and CSV download all read that file. A new model with the same fields appears after a rebuild. Do not add a second copy of the catalog.
+Edit `data/actuators.json`. `data/actuators.csv` is an export of that file kept in the repo. The site does not offer a download. A new model with the same fields appears after a rebuild.
 
 `last_verified` on each row is the date shown as "Last updated". Use `YYYY-MM-DD`.
 

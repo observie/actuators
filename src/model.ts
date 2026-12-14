@@ -21,6 +21,10 @@ export interface Actuator {
   length_mm: number | null;
   torque_density_Nm_per_kg: number | null;
   encoder: string;
+  encoder_count: number | null;
+  encoder_count_source: string;
+  ip_rating: string;
+  ip_rating_source: string;
   comms: string;
   driver_integrated: string;
   hollow_shaft: string;
@@ -134,13 +138,28 @@ export const catalogStats = {
 
 export type EncoderCount = 1 | 2 | "unknown";
 
-/** 2 when the source says dual, 1 when it says single, otherwise unknown. */
-export function encoderCount(encoder: string): EncoderCount {
-  const text = (encoder || "").trim().toLowerCase();
-  if (!text) return "unknown";
-  if (/\bdual\b/.test(text)) return 2;
-  if (/\bsingle\b/.test(text)) return 1;
+/** Uses only a vendor-stated count. Text in `encoder` is not treated as a count. */
+export function encoderCount(row: Actuator): EncoderCount {
+  if (row.encoder_count === 1 || row.encoder_count === 2) return row.encoder_count;
   return "unknown";
+}
+
+export type IpFilter = "all" | "any" | "65" | "67";
+
+export function ipCode(rating: string): number | null {
+  const match = /IP\s*(\d{2})/i.exec(rating || "");
+  if (!match) return null;
+  const code = Number(match[1]);
+  return Number.isFinite(code) ? code : null;
+}
+
+export function matchesIp(rating: string, filter: IpFilter): boolean {
+  if (filter === "all") return true;
+  const code = ipCode(rating);
+  if (filter === "any") return code != null;
+  if (code == null) return false;
+  if (filter === "65") return code >= 65;
+  return code >= 67;
 }
 
 export const VOLTAGE_BUCKETS = ["24", "36", "48", "other", "unstated"] as const;
@@ -207,6 +226,7 @@ export interface FilterState {
   priceMax: string;
   driver: "all" | Tri;
   hollow: "all" | Tri;
+  ip: IpFilter;
 }
 
 export function emptyFilters(): FilterState {
@@ -224,6 +244,7 @@ export function emptyFilters(): FilterState {
     priceMax: "",
     driver: "all",
     hollow: "all",
+    ip: "all",
   };
 }
 
@@ -285,7 +306,8 @@ export function matches(a: Actuator, f: FilterState): boolean {
     const tags = commsTags(a.comms);
     if (!f.comms.some((c) => tags.includes(c))) return false;
   }
-  if (f.encoders.length && !f.encoders.includes(encoderCount(a.encoder))) return false;
+  if (f.encoders.length && !f.encoders.includes(encoderCount(a))) return false;
+  if (!matchesIp(a.ip_rating, f.ip)) return false;
   if (f.voltages.length && !f.voltages.some((bucket) => voltageBuckets(a.voltage_V).includes(bucket))) return false;
   if (f.klass !== "all" && classKey(a) !== f.klass) return false;
   const tMin = numOrNull(f.torqueMin);
@@ -315,6 +337,7 @@ export type SortKey =
   | "max_speed_rpm"
   | "voltage_V"
   | "encoders"
+  | "ip_rating"
   | "comms"
   | "driver_integrated"
   | "hollow_shaft"
@@ -375,9 +398,11 @@ function sortValue(a: Actuator, key: SortKey): string | number | null {
     case "voltage_V":
       return a.voltage_V;
     case "encoders": {
-      const count = encoderCount(a.encoder);
+      const count = encoderCount(a);
       return count === "unknown" ? null : count;
     }
+    case "ip_rating":
+      return a.ip_rating;
     case "comms":
       return a.comms;
     case "driver_integrated":

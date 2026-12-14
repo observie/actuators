@@ -24,6 +24,10 @@ const required = [
   "length_mm",
   "torque_density_Nm_per_kg",
   "encoder",
+  "encoder_count",
+  "encoder_count_source",
+  "ip_rating",
+  "ip_rating_source",
   "comms",
   "driver_integrated",
   "hollow_shaft",
@@ -89,7 +93,23 @@ for (const row of data) {
       process.exit(1);
     }
   }
-  for (const link of ["product_url", "datasheet_url"]) {
+  if (row.encoder_count !== null && row.encoder_count !== 1 && row.encoder_count !== 2) {
+    console.error(`encoder_count must be null, 1, or 2 on ${row.model}`);
+    process.exit(1);
+  }
+  if (row.encoder_count != null && !String(row.encoder_count_source || "").startsWith("http")) {
+    console.error(`encoder_count_source required on ${row.model}`);
+    process.exit(1);
+  }
+  if (row.ip_rating && !/^IP\d{2}$/.test(row.ip_rating)) {
+    console.error(`ip_rating must be blank or IPnn on ${row.model}`);
+    process.exit(1);
+  }
+  if (row.ip_rating && !String(row.ip_rating_source || "").startsWith("http")) {
+    console.error(`ip_rating_source required on ${row.model}`);
+    process.exit(1);
+  }
+  for (const link of ["product_url", "datasheet_url", "encoder_count_source", "ip_rating_source"]) {
     const url = String(row[link] || "");
     if (!url) continue;
     let parsed;

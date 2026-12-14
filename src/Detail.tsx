@@ -123,9 +123,34 @@ export function Detail({ actuator, onClose }: Props) {
         <dl className="detail-grid">
           <Field
             label="Encoders"
-            value={encoderCount(actuator.encoder) === "unknown" ? "—" : String(encoderCount(actuator.encoder))}
+            value={encoderCount(actuator) === "unknown" ? "—" : String(encoderCount(actuator))}
           />
           <Field label="Encoder detail" value={textOrDash(actuator.encoder)} />
+          <div>
+            <dt>Encoder count source</dt>
+            <dd>
+              {actuator.encoder_count_source ? (
+                <a href={actuator.encoder_count_source} target="_blank" rel="noreferrer noopener">
+                  Vendor document
+                </a>
+              ) : (
+                "—"
+              )}
+            </dd>
+          </div>
+          <Field label="Water resistance" value={textOrDash(actuator.ip_rating)} />
+          <div>
+            <dt>IP rating source</dt>
+            <dd>
+              {actuator.ip_rating_source ? (
+                <a href={actuator.ip_rating_source} target="_blank" rel="noreferrer noopener">
+                  Vendor document
+                </a>
+              ) : (
+                "—"
+              )}
+            </dd>
+          </div>
           <Field label="Comms" value={textOrDash(actuator.comms)} />
           <Field label="Driver" value={ynLong(actuator.driver_integrated, "Integrated", "Not integrated")} />
         </dl>

@@ -19,7 +19,6 @@ type Props = {
   total: number;
   unpricedHidden: number;
   onChange: (next: FilterState) => void;
-  onDownload: () => void;
   searchRef: RefObject<HTMLInputElement | null>;
 };
 
@@ -43,7 +42,7 @@ const VOLTAGE_LABELS: Record<VoltageBucket, string> = {
   unstated: "Unstated",
 };
 
-export function Filters({ filters, shown, total, unpricedHidden, onChange, onDownload, searchRef }: Props) {
+export function Filters({ filters, shown, total, unpricedHidden, onChange, searchRef }: Props) {
   function patch(partial: Partial<FilterState>) {
     onChange({ ...filters, ...partial });
   }
@@ -77,8 +76,14 @@ export function Filters({ filters, shown, total, unpricedHidden, onChange, onDow
   const active = filtersActive(filters);
 
   return (
+    <details className="filters">
+      <summary>
+        Filters
+        <span className="summary-count">
+          {shown} of {total}
+        </span>
+      </summary>
     <form
-      className="filters"
       onSubmit={(event) => event.preventDefault()}
       aria-label="Filter actuators"
     >
@@ -286,6 +291,19 @@ export function Filters({ filters, shown, total, unpricedHidden, onChange, onDow
           </select>
         </label>
         <label className="field">
+          <span>Water resistance</span>
+          <select
+            value={filters.ip}
+            data-testid="ip"
+            onChange={(event) => patch({ ip: event.target.value as FilterState["ip"] })}
+          >
+            <option value="all">Any</option>
+            <option value="any">Any stated IP rating</option>
+            <option value="65">IP65+</option>
+            <option value="67">IP67+</option>
+          </select>
+        </label>
+        <label className="field">
           <span>Hollow shaft</span>
           <select
             value={filters.hollow}
@@ -311,11 +329,9 @@ export function Filters({ filters, shown, total, unpricedHidden, onChange, onDow
           <button type="button" className="btn secondary" disabled={!active} onClick={() => onChange(emptyFilters())}>
             Reset
           </button>
-          <button type="button" className="btn" data-testid="download" onClick={onDownload}>
-            Download CSV
-          </button>
         </div>
       </div>
     </form>
+    </details>
   );
 }

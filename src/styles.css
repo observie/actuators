@@ -27,6 +27,24 @@ body {
   font-size: 16px;
   line-height: 1.45;
 }
+body.catalog-view {
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+body.catalog-view .page {
+  flex: 1;
+  min-height: 0;
+  padding-bottom: 10px;
+}
+body.catalog-view .catalog {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
 
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -123,15 +141,25 @@ a:hover { color: #8c3418; }
 
 .filters {
   position: static;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
   background: color-mix(in srgb, var(--paper) 92%, transparent);
-  backdrop-filter: blur(10px);
   border: 1px solid var(--line);
   border-radius: 12px;
-  padding: 12px;
-  box-shadow: 0 8px 24px rgba(28, 25, 22, 0.05);
+  padding: 6px 10px 8px;
+}
+.filters summary {
+  cursor: pointer;
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+}
+.summary-count { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.filters form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
 }
 
 .filter-row {
@@ -327,9 +355,10 @@ a:hover { color: #8c3418; }
 .source-key .badge { vertical-align: middle; margin: 0 2px; }
 
 .table-wrap {
-  margin-top: 12px;
+  margin-top: 8px;
   overflow: auto;
-  max-height: min(72vh, 860px);
+  flex: 1;
+  min-height: 0;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: white;
@@ -338,10 +367,11 @@ table {
   border-collapse: collapse;
   width: max-content;
   min-width: 100%;
-  font-size: 13px;
+  font-size: 12.5px;
+  line-height: 1.25;
 }
 th, td {
-  padding: 7px 10px;
+  padding: 3px 8px;
   border-bottom: 1px solid var(--line);
   text-align: left;
   white-space: nowrap;
@@ -371,13 +401,13 @@ tbody tr.selected td { background: #f8e6da; }
 tbody tr.selected td:first-child { box-shadow: inset 3px 0 0 var(--copper); }
 .model-name { font-weight: 700; }
 
-.cards { display: none; }
+.cards { display: none; min-height: 0; }
 .mobile-sort { display: none; }
 
 .card {
   border: 1px solid var(--line);
   border-radius: 10px;
-  padding: 12px;
+  padding: 8px 10px;
   background: white;
   cursor: pointer;
 }
@@ -477,7 +507,14 @@ tbody tr.selected td:first-child { box-shadow: inset 3px 0 0 var(--copper); }
   .header-meta { text-align: left; }
   .filters { position: static; }
   .table-wrap { display: none; }
-  .cards { display: grid; gap: 10px; margin-top: 12px; }
+  .cards {
+    display: grid;
+    gap: 8px;
+    margin-top: 8px;
+    overflow: auto;
+    flex: 1;
+    align-content: start;
+  }
   .mobile-sort {
     display: flex;
     flex-direction: column;

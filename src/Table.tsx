@@ -36,6 +36,7 @@ const COLS: { key: SortKey; label: string; num?: boolean }[] = [
   { key: "max_speed_rpm", label: "Max speed (rpm)" },
   { key: "voltage_V", label: "Voltage" },
   { key: "encoders", label: "Encoders", num: true },
+  { key: "ip_rating", label: "Water resistance" },
   { key: "comms", label: "Comms" },
   { key: "driver_integrated", label: "Driver" },
   { key: "hollow_shaft", label: "Hollow" },
@@ -76,9 +77,14 @@ function cell(a: Actuator, key: SortKey): { node: ReactNode; title?: string } {
     case "voltage_V":
       return { node: textOrDash(a.voltage_V), title: a.voltage_V };
     case "encoders": {
-      const count = encoderCount(a.encoder);
-      return { node: count === "unknown" ? "—" : String(count), title: a.encoder || "Encoder count not stated" };
+      const count = encoderCount(a);
+      return {
+        node: count === "unknown" ? "—" : String(count),
+        title: a.encoder_count_source || a.encoder || "Vendor did not state an encoder count",
+      };
     }
+    case "ip_rating":
+      return { node: textOrDash(a.ip_rating), title: a.ip_rating_source || "No vendor IP rating" };
     case "comms":
       return { node: textOrDash(a.comms), title: a.comms };
     case "driver_integrated":
@@ -95,11 +101,6 @@ export function Table({ rows, sort, selected, onSort, onSortState, onSelect }: P
     <section id="catalog" className="catalog" aria-labelledby="catalog-title">
       <div className="catalog-head">
         <h2 id="catalog-title">Catalog</h2>
-        <p className="source-key">
-          Ratios from 40:1 to 50:1 are marked borderline. Max speed is output-side rpm as published. Encoders: 1 is a
-          single motor-side encoder, 2 is dual (motor and output). A dash means the source did not say. Spec source is
-          in each row’s detail.
-        </p>
       </div>
 
       <label className="mobile-sort">
@@ -204,7 +205,11 @@ export function Table({ rows, sort, selected, onSort, onSortState, onSelect }: P
                 </div>
                 <div>
                   <dt>Encoders</dt>
-                  <dd>{encoderCount(row.encoder) === "unknown" ? "—" : encoderCount(row.encoder)}</dd>
+                  <dd>{encoderCount(row) === "unknown" ? "—" : encoderCount(row)}</dd>
+                </div>
+                <div>
+                  <dt>IP</dt>
+                  <dd>{textOrDash(row.ip_rating)}</dd>
                 </div>
                 <div>
                   <dt>Max speed</dt>

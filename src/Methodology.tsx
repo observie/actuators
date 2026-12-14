@@ -59,9 +59,20 @@ export function Methodology({ updated }: Props) {
         <code>notable_robots_using_it</code> is filled only where a source names a robot. It is not a claim that other
         models are unsuitable for legs.
       </p>
+      <h3>How to read the table</h3>
       <p>
-        Filters, sorting, and the CSV download run in the browser. The CSV is the full catalog, including rows hidden
-        by filters, generated from the same file as the table.
+        Ratios from 40:1 to 50:1 are marked borderline on the ratio cell. Max speed is the output-side speed in rpm, as
+        the vendor published it, not a motor-side figure.
+      </p>
+      <p>
+        The Encoders column is a count: 1 is a single motor-side encoder, and 2 is dual (motor side and output side). A
+        dash means the vendor’s own page or manual did not state a count. A descriptive encoder note in the detail view
+        is not used as a count. When a count is filled, the detail view links the vendor document it came from.
+      </p>
+      <p>
+        Water resistance is an IP rating only when the vendor states one for that model. A dash means none was stated.
+        The filter “IP65+” keeps stated codes of IP65 or higher (IP66, IP67, IP68). “IP67+” keeps IP67 or higher. A
+        rating on one variant is not copied onto another model.
       </p>
     </section>
   );

@@ -3,7 +3,6 @@ import { Detail } from "./Detail";
 import { Filters } from "./Filters";
 import { Methodology } from "./Methodology";
 import { Table } from "./Table";
-import { downloadCsv } from "./csv";
 import {
   type SortState,
   actuators,
@@ -65,9 +64,10 @@ export function App() {
     return actuators.filter((row) => matches(row, open) && row.approx_price_USD == null).length;
   }, [filters]);
 
-  function onDownload() {
-    downloadCsv(actuators, date.iso);
-  }
+  useEffect(() => {
+    document.body.classList.toggle("catalog-view", !methodology);
+    return () => document.body.classList.remove("catalog-view");
+  }, [methodology]);
 
   return (
     <>
@@ -123,7 +123,6 @@ export function App() {
           total={actuators.length}
           unpricedHidden={unpricedHidden}
           onChange={setFilters}
-          onDownload={onDownload}
           searchRef={searchRef}
         />
         <Table
