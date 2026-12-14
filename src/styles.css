@@ -33,17 +33,41 @@ body.catalog-view {
   display: flex;
   flex-direction: column;
 }
-body.catalog-view .page {
-  flex: 1;
+body.catalog-view .site-header { padding: 10px 0 8px; }
+body.catalog-view .site-header h1 { margin: 2px 0 4px; }
+body.catalog-view .stats { margin-top: 6px; }
+body.catalog-view #root {
+  flex: 1 1 auto;
   min-height: 0;
-  padding-bottom: 10px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+body.catalog-view .site-header { flex: 0 0 auto; }
+body.catalog-view .page {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  gap: 8px;
 }
 body.catalog-view .catalog {
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+body.catalog-view .catalog-head,
+body.catalog-view .mobile-sort,
+body.catalog-view .site-footer { flex: 0 0 auto; }
+body.catalog-view .table-wrap,
+body.catalog-view .cards {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
 }
 
 button, input, select { font: inherit; color: inherit; }
@@ -357,8 +381,6 @@ a:hover { color: #8c3418; }
 .table-wrap {
   margin-top: 8px;
   overflow: auto;
-  flex: 1;
-  min-height: 0;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: white;
@@ -502,6 +524,17 @@ tbody tr.selected td:first-child { box-shadow: inset 3px 0 0 var(--copper); }
 }
 
 @media (max-width: 800px) {
+  body.catalog-view .deck { display: none; }
+  body.catalog-view .site-header { padding: 8px 0 6px; }
+  body.catalog-view .kicker { display: none; }
+  body.catalog-view .stats { font-size: 0.82rem; gap: 4px 10px; }
+  body.catalog-view .card { padding: 6px 8px; }
+  body.catalog-view .card h3 { font-size: 0.95rem; margin: 2px 0 0; }
+  body.catalog-view .card-stats { margin: 4px 0 0; gap: 2px 6px; grid-template-columns: repeat(3, 1fr); }
+  body.catalog-view .card-stats dt { font-size: 9px; }
+  body.catalog-view .card-stats dd { font-size: 12px; }
+  body.catalog-view .card-meta { display: none; }
+  body.catalog-view .card-vendor { font-size: 12px; margin: 0; }
   .wrap { width: min(1440px, calc(100% - 20px)); }
   .header-grid { flex-direction: column; align-items: flex-start; }
   .header-meta { text-align: left; }
@@ -519,7 +552,7 @@ tbody tr.selected td:first-child { box-shadow: inset 3px 0 0 var(--copper); }
     display: flex;
     flex-direction: column;
     gap: 4px;
-    margin-top: 12px;
+    margin-top: 6px;
     max-width: 280px;
   }
   .field.narrow { max-width: none; flex: 1; }
