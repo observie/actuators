@@ -16,7 +16,13 @@ import {
   toggleSort,
 } from "./model";
 
+function isMethodologyPage(): boolean {
+  const path = window.location.pathname.replace(/\/+$/, "") || "/";
+  return path === "/methodology";
+}
+
 export function App() {
+  const methodology = isMethodologyPage();
   const [filters, setFilters] = useState(emptyFilters);
   const [sort, setSort] = useState<SortState>({ key: "peak_torque_Nm", dir: "desc" });
   const [selected, setSelected] = useState<string | null>(null);
@@ -65,9 +71,11 @@ export function App() {
 
   return (
     <>
-      <a className="skip" href="#catalog">
-        Skip to catalog
-      </a>
+      {methodology ? null : (
+        <a className="skip" href="#catalog">
+          Skip to catalog
+        </a>
+      )}
       <header className="site-header">
         <div className="wrap header-grid">
           <div>
@@ -83,10 +91,11 @@ export function App() {
               Last updated <time dateTime={date.iso}>{date.label}</time>
             </p>
             <p>
-              <a href="#methodology">Methodology</a>
+              {methodology ? <a href="/">Catalog</a> : <a href="/methodology">Methodology</a>}
             </p>
           </div>
         </div>
+        {methodology ? null : (
         <div className="wrap stats">
           <span>
             <strong>{catalogStats.models}</strong> models
@@ -101,8 +110,13 @@ export function App() {
             <strong>{catalogStats.resellerSourced}</strong> reseller-sourced
           </span>
         </div>
+        )}
       </header>
-      <main className={selectedRow ? "wrap page detail-open" : "wrap page"}>
+      <main className={selectedRow && !methodology ? "wrap page detail-open" : "wrap page"}>
+        {methodology ? (
+          <Methodology updated={date.label} />
+        ) : (
+          <>
         <Filters
           filters={filters}
           shown={filtered.length}
@@ -120,11 +134,9 @@ export function App() {
           onSortState={setSort}
           onSelect={setSelected}
         />
-        <Methodology updated={date.label} />
+          </>
+        )}
         <footer className="site-footer">
-          <p>
-            Last updated <time dateTime={date.iso}>{date.label}</time>. The CSV download is the full catalog.
-          </p>
           <p>
             Comments or corrections? Reach out on X:{" "}
             <a href="https://x.com/observie" target="_blank" rel="noreferrer noopener">
@@ -133,7 +145,7 @@ export function App() {
           </p>
         </footer>
       </main>
-      {selectedRow && <Detail actuator={selectedRow} onClose={closeDetail} />}
+      {!methodology && selectedRow && <Detail actuator={selectedRow} onClose={closeDetail} />}
     </>
   );
 }
