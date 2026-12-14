@@ -27,11 +27,12 @@ type Props = {
 const COLS: { key: SortKey; label: string; num?: boolean; title?: string }[] = [
   { key: "vendor", label: "Vendor" },
   { key: "model", label: "Model" },
-  { key: "gear_ratio", label: "Ratio", num: true },
   { key: "peak_torque_Nm", label: "Peak N·m", num: true },
   { key: "rated_torque_Nm", label: "Rated N·m", num: true },
   { key: "mass_g", label: "Mass kg", num: true },
+  { key: "gear_ratio", label: "Ratio", num: true },
   { key: "torque_density_Nm_per_kg", label: "N·m/kg", num: true },
+  { key: "rated_speed_rpm", label: "Rated speed (rpm)" },
   { key: "max_speed_rpm", label: "Max speed (rpm)" },
   { key: "voltage_V", label: "Voltage" },
   { key: "encoders", label: "Encoders", num: true },
@@ -72,6 +73,8 @@ function cell(a: Actuator, key: SortKey): { node: ReactNode; title?: string } {
       return { node: fmtKg(a.mass_g) };
     case "torque_density_Nm_per_kg":
       return { node: fmtNum(a.torque_density_Nm_per_kg) };
+    case "rated_speed_rpm":
+      return { node: fmtSpeed(a.rated_speed_rpm), title: a.rated_speed_rpm ? `${a.rated_speed_rpm} rpm, output side` : undefined };
     case "max_speed_rpm":
       return { node: fmtSpeed(a.max_speed_rpm), title: a.max_speed_rpm ? `${a.max_speed_rpm} rpm, output side` : undefined };
     case "voltage_V":
@@ -156,7 +159,7 @@ export function Table({ rows, sort, selected, onSort, onSortState, onSelect }: P
                   {COLS.map((col) => {
                     const shown = cell(row, col.key);
                     return (
-                      <td key={col.key} className={col.num ? "num" : col.key === "comms" || col.key === "max_speed_rpm" ? "clip" : undefined} title={shown.title}>
+                      <td key={col.key} className={col.num ? "num" : col.key === "comms" || col.key === "max_speed_rpm" || col.key === "rated_speed_rpm" ? "clip" : undefined} title={shown.title}>
                         {shown.node}
                       </td>
                     );
@@ -202,6 +205,10 @@ export function Table({ rows, sort, selected, onSort, onSortState, onSelect }: P
                 <div>
                   <dt>Encoders</dt>
                   <dd>{encoderCount(row) === "unknown" ? "—" : encoderCount(row)}</dd>
+                </div>
+                <div>
+                  <dt>Rated speed</dt>
+                  <dd>{fmtSpeed(row.rated_speed_rpm)}</dd>
                 </div>
                 <div>
                   <dt>Max speed</dt>

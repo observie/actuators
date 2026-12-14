@@ -111,7 +111,7 @@ export function Detail({ actuator, onClose }: Props) {
           <Field label="Peak torque" value={`${fmtNum(actuator.peak_torque_Nm)} N·m`} />
           <Field label="Rated torque" value={actuator.rated_torque_Nm == null ? "—" : `${fmtNum(actuator.rated_torque_Nm)} N·m`} />
           <Field label="Torque density" value={actuator.torque_density_Nm_per_kg == null ? "—" : `${fmtNum(actuator.torque_density_Nm_per_kg)} N·m/kg`} />
-          <Field label="Rated speed" value={textOrDash(actuator.rated_speed_rpm)} />
+          <Field label="Rated speed (rpm, output)" value={fmtSpeed(actuator.rated_speed_rpm)} />
           <Field label="Max speed (rpm, output)" value={fmtSpeed(actuator.max_speed_rpm)} />
           <Field label="Voltage" value={textOrDash(actuator.voltage_V)} />
           <Field label="Rated current" value={textOrDash(actuator.rated_current_A)} />

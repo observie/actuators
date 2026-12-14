@@ -346,6 +346,7 @@ export type SortKey =
   | "rated_torque_Nm"
   | "mass_g"
   | "torque_density_Nm_per_kg"
+  | "rated_speed_rpm"
   | "max_speed_rpm"
   | "voltage_V"
   | "encoders"
@@ -366,6 +367,7 @@ const NUMERIC_SORT = new Set<SortKey>([
   "rated_torque_Nm",
   "mass_g",
   "torque_density_Nm_per_kg",
+  "rated_speed_rpm",
   "max_speed_rpm",
   "encoders",
   "approx_price_USD",
@@ -405,6 +407,8 @@ function sortValue(a: Actuator, key: SortKey): string | number | null {
       return a.mass_g;
     case "torque_density_Nm_per_kg":
       return a.torque_density_Nm_per_kg;
+    case "rated_speed_rpm":
+      return leadingNumber(a.rated_speed_rpm);
     case "max_speed_rpm":
       return leadingNumber(a.max_speed_rpm);
     case "voltage_V":
