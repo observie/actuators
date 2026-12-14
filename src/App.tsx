@@ -103,12 +103,6 @@ export function App() {
           <span>
             <strong>{catalogStats.vendors}</strong> vendors
           </span>
-          <span>
-            <strong>{catalogStats.vendorSourced}</strong> vendor-sourced
-          </span>
-          <span>
-            <strong>{catalogStats.resellerSourced}</strong> reseller-sourced
-          </span>
         </div>
         )}
       </header>

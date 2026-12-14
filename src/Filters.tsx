@@ -262,6 +262,62 @@ export function Filters({ filters, shown, total, unpricedHidden, onChange, searc
             />
           </div>
         </fieldset>
+        <fieldset className="range">
+          <legend>Rated rpm</legend>
+          <div className="range-inputs">
+            <input
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="any"
+              placeholder="min"
+              aria-label="Minimum rated speed"
+              value={filters.ratedRpmMin}
+              data-testid="rated-rpm-min"
+              onChange={(event) => patch({ ratedRpmMin: event.target.value })}
+            />
+            <span aria-hidden="true">to</span>
+            <input
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="any"
+              placeholder="max"
+              aria-label="Maximum rated speed"
+              value={filters.ratedRpmMax}
+              data-testid="rated-rpm-max"
+              onChange={(event) => patch({ ratedRpmMax: event.target.value })}
+            />
+          </div>
+        </fieldset>
+        <fieldset className="range">
+          <legend>Max rpm</legend>
+          <div className="range-inputs">
+            <input
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="any"
+              placeholder="min"
+              aria-label="Minimum max speed"
+              value={filters.maxRpmMin}
+              data-testid="max-rpm-min"
+              onChange={(event) => patch({ maxRpmMin: event.target.value })}
+            />
+            <span aria-hidden="true">to</span>
+            <input
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="any"
+              placeholder="max"
+              aria-label="Maximum max speed"
+              value={filters.maxRpmMax}
+              data-testid="max-rpm-max"
+              onChange={(event) => patch({ maxRpmMax: event.target.value })}
+            />
+          </div>
+        </fieldset>
         <label className="field narrow">
           <span>Max mass (kg)</span>
           <input

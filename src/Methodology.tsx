@@ -61,10 +61,10 @@ export function Methodology({ updated }: Props) {
       </p>
       <h3>How to read the table</h3>
       <p>
-        The table uses a short vendor name, the gear ratio as a number, one speed, and one nominal voltage. The detail
-        view keeps the full vendor name, the ratio with “:1”, both speeds, and the full voltage string. Ratios from
-        40:1 to 50:1 stay in the catalog and are called out in the detail view. Speeds are output-side rpm. The Speed
-        column is the rated speed. When rated speed was not stated, the cell shows max speed with a superscript m.
+        The table uses a short vendor name, the gear ratio to one decimal (such as 12.7:1), rated and max speed, and a
+        nominal voltage. The detail view keeps the full vendor name, the full-precision ratio, both speed strings, the
+        full voltage, and the full comms note. Ratios from 40:1 to 50:1 stay in the catalog and are called out in the
+        detail view. Speeds are output-side rpm. A dash means that speed was not stated.
       </p>
       <p>
         The Encoders column is 1 for a single encoder and 2 for dual (motor side and output side). “1-2” means the

@@ -3,14 +3,16 @@ import {
   type Actuator,
   type SortKey,
   type SortState,
+  commsLabel,
+  driverLabel,
   encoderLabel,
-  fmtKg,
-  fmtNum,
-  fmtRatioNumber,
+  fmtTableKg,
+  fmtTableNum,
+  fmtTableRatio,
   fmtUsd,
   idOf,
-  nominalVoltage,
-  shownSpeed,
+  speedCell,
+  tableVoltage,
   textOrDash,
   vendorShort,
   ynCompact,
@@ -25,6 +27,8 @@ type Props = {
   onSelect: (id: string) => void;
 };
 
+const LEFT_ALIGNED = new Set<SortKey>(["vendor", "model", "comms"]);
+
 const COLS: { key: SortKey; label: string; num?: boolean; title?: string }[] = [
   { key: "vendor", label: "Vendor" },
   { key: "model", label: "Model" },
@@ -33,13 +37,14 @@ const COLS: { key: SortKey; label: string; num?: boolean; title?: string }[] = [
   { key: "mass_g", label: "kg", num: true, title: "Mass, kilograms" },
   { key: "gear_ratio", label: "Ratio", num: true, title: "Gear ratio" },
   { key: "torque_density_Nm_per_kg", label: "N·m/kg", num: true, title: "Peak torque per kilogram" },
-  { key: "speed", label: "Rated rpm", num: true, title: "Rated speed in rpm; values marked ᵐ are max/no-load speed because rated isn't stated" },
+  { key: "speed", label: "Rated rpm", num: true, title: "Rated speed, rpm" },
+  { key: "max_speed", label: "Max rpm", num: true, title: "Max (no-load) speed, rpm" },
   { key: "voltage_V", label: "V", num: true, title: "Rated voltage. Full range in the detail pane." },
   { key: "encoders", label: "Enc", num: true, title: "Encoder count (2 = motor + output side)" },
   { key: "approx_price_USD", label: "Price", num: true, title: "Approximate price, USD" },
   { key: "comms", label: "Comms", title: "Communication interface" },
-  { key: "driver_integrated", label: "Drv", title: "Integrated driver" },
-  { key: "hollow_shaft", label: "Hlw", title: "Hollow shaft" },
+  { key: "driver_integrated", label: "Driver", title: "Integrated or external driver" },
+  { key: "hollow_shaft", label: "Hollow shaft", title: "Hollow shaft" },
   { key: "gear_type", label: "Gear", title: "Gear type" },
   { key: "ip_rating", label: "IP", title: "Water/dust resistance (IP rating)" },
 ];
@@ -115,8 +120,8 @@ function HorizontalBar() {
   );
 }
 
-function colClass(col: { key: SortKey; num?: boolean }): string | undefined {
-  const names = ["fit"];
+function colClass(col: { key: SortKey; num?: boolean }): string {
+  const names = ["fit", LEFT_ALIGNED.has(col.key) ? "left" : "center"];
   if (col.num) names.push("num");
   if (col.key === "vendor") names.push("pin", "pin-vendor");
   if (col.key === "model") names.push("pin", "pin-model");
@@ -134,23 +139,27 @@ function cell(a: Actuator, key: SortKey): { node: ReactNode; title?: string } {
     case "gear_type":
       return { node: textOrDash(a.gear_type), title: a.gear_type || "Gear type not stated" };
     case "gear_ratio":
-      return { node: fmtRatioNumber(a.gear_ratio), title: "Gear ratio" };
+      return { node: fmtTableRatio(a.gear_ratio), title: "Gear ratio" };
     case "qdd_class":
       return { node: a.qdd_class, title: a.qdd_class };
     case "peak_torque_Nm":
-      return { node: fmtNum(a.peak_torque_Nm) };
+      return { node: fmtTableNum(a.peak_torque_Nm) };
     case "rated_torque_Nm":
-      return { node: fmtNum(a.rated_torque_Nm) };
+      return { node: fmtTableNum(a.rated_torque_Nm) };
     case "mass_g":
-      return { node: fmtKg(a.mass_g) };
+      return { node: fmtTableKg(a.mass_g) };
     case "torque_density_Nm_per_kg":
-      return { node: fmtNum(a.torque_density_Nm_per_kg) };
+      return { node: fmtTableNum(a.torque_density_Nm_per_kg) };
     case "speed": {
-      const speed = shownSpeed(a);
+      const speed = speedCell(a.rated_speed_rpm);
+      return { node: speed.text, title: speed.title };
+    }
+    case "max_speed": {
+      const speed = speedCell(a.max_speed_rpm);
       return { node: speed.text, title: speed.title };
     }
     case "voltage_V": {
-      const label = nominalVoltage(a.voltage_V);
+      const label = tableVoltage(a.voltage_V);
       const raw = (a.voltage_V || "").trim();
       return { node: textOrDash(label), title: raw && raw !== label.replace(/V$/, "") ? raw : undefined };
     }
@@ -170,9 +179,9 @@ function cell(a: Actuator, key: SortKey): { node: ReactNode; title?: string } {
         title: a.ip_note || (a.ip_rating ? a.ip_rating_source || a.ip_rating : "Not stated"),
       };
     case "comms":
-      return { node: textOrDash(a.comms), title: a.comms };
+      return { node: textOrDash(commsLabel(a.comms)), title: a.comms || "Comms not stated" };
     case "driver_integrated":
-      return { node: ynCompact(a.driver_integrated) };
+      return { node: driverLabel(a.driver_integrated) };
     case "hollow_shaft":
       return { node: ynCompact(a.hollow_shaft) };
     case "approx_price_USD":
@@ -287,27 +296,31 @@ export function Table({ rows, sort, selected, onSort, onSortState, onSelect }: P
               <dl className="card-stats">
                 <div>
                   <dt>Peak</dt>
-                  <dd>{fmtNum(row.peak_torque_Nm)} N·m</dd>
+                  <dd>{fmtTableNum(row.peak_torque_Nm)} N·m</dd>
                 </div>
                 <div>
                   <dt>Mass</dt>
-                  <dd>{fmtKg(row.mass_g)} kg</dd>
+                  <dd>{fmtTableKg(row.mass_g)} kg</dd>
                 </div>
                 <div>
                   <dt>Ratio</dt>
-                  <dd>{fmtRatioNumber(row.gear_ratio)}</dd>
+                  <dd>{fmtTableRatio(row.gear_ratio)}</dd>
                 </div>
                 <div>
                   <dt>Encoders</dt>
                   <dd>{encoderLabel(row)}</dd>
                 </div>
                 <div>
-                  <dt title="Rated speed in rpm; values marked ᵐ are max/no-load speed because rated isn't stated">Rated rpm</dt>
-                  <dd title={shownSpeed(row).title}>{shownSpeed(row).text}</dd>
+                  <dt title="Rated speed, rpm">Rated rpm</dt>
+                  <dd title={speedCell(row.rated_speed_rpm).title}>{speedCell(row.rated_speed_rpm).text}</dd>
+                </div>
+                <div>
+                  <dt title="Max (no-load) speed, rpm">Max rpm</dt>
+                  <dd title={speedCell(row.max_speed_rpm).title}>{speedCell(row.max_speed_rpm).text}</dd>
                 </div>
                 <div>
                   <dt title="Rated voltage. Full range in the detail pane.">V</dt>
-                  <dd title={row.voltage_V}>{textOrDash(nominalVoltage(row.voltage_V))}</dd>
+                  <dd title={row.voltage_V}>{textOrDash(tableVoltage(row.voltage_V))}</dd>
                 </div>
                 <div>
                   <dt>Price</dt>
@@ -315,7 +328,7 @@ export function Table({ rows, sort, selected, onSort, onSortState, onSelect }: P
                 </div>
                 <div>
                   <dt>Comms</dt>
-                  <dd>{textOrDash(row.comms)}</dd>
+                  <dd title={row.comms}>{textOrDash(commsLabel(row.comms))}</dd>
                 </div>
                 <div>
                   <dt>Gear</dt>

@@ -82,6 +82,24 @@ export function commsTags(comms: string): CommsTag[] {
   return tags;
 }
 
+/** Interface names only, in the order they appear. Notes, bitrates, and parentheticals are left out. */
+export function commsLabel(raw: string): string {
+  const text = (raw || "").replace(/\([^)]*\)/g, " ").replace(/CANopen\s+docs\b/gi, " ");
+  const found: { name: string; at: number }[] = [];
+  const consider = (name: string, re: RegExp) => {
+    const match = re.exec(text);
+    if (match && match.index >= 0) found.push({ name, at: match.index });
+  };
+  consider("CAN-FD", /CAN-?FD/i);
+  consider("CANopen", /CANopen/i);
+  consider("EtherCAT", /EtherCAT/i);
+  consider("RS-485", /RS-?485/i);
+  consider("UART", /UART/i);
+  consider("CAN", /CAN(?!-?FD)/i);
+  found.sort((a, b) => a.at - b.at);
+  return found.map((item) => item.name).join(", ");
+}
+
 export type GearKey = "planetary" | "cycloidal" | "unstated";
 
 export function gearKey(a: Actuator): GearKey {
@@ -174,8 +192,6 @@ export function catalogDate(rows: Actuator[]): { label: string; iso: string } {
 export const catalogStats = {
   models: actuators.length,
   vendors: vendors.length,
-  vendorSourced: actuators.filter((a) => specKind(a) === "vendor").length,
-  resellerSourced: actuators.filter((a) => specKind(a) === "reseller").length,
 };
 
 export type EncoderCount = 1 | 2 | "varies" | "unknown";
@@ -206,27 +222,25 @@ function speedFigures(raw: string): number[] {
   return nums;
 }
 
-function compactFigures(nums: number[]): string {
-  return nums.map((value) => (Number.isInteger(value) ? String(value) : String(value))).join("/");
+export function fmtOneDecimal(n: number): string {
+  const text = n.toFixed(1);
+  return text.endsWith(".0") ? text.slice(0, -2) : text;
 }
 
-/** Rated speed, or max speed when rated is missing. Sort and any speed comparison use `value`. */
-export function shownSpeed(row: Actuator): { text: string; title?: string; value: number | null } {
-  const rated = speedFigures(row.rated_speed_rpm);
-  if (rated.length) {
-    const text = compactFigures(rated);
-    const raw = (row.rated_speed_rpm || "").trim();
-    return { text, title: raw && raw !== text ? raw : undefined, value: rated[0] };
-  }
-  const max = speedFigures(row.max_speed_rpm);
-  if (max.length) {
-    return {
-      text: `${compactFigures(max)}ᵐ`,
-      title: "max (no-load) speed, rated not stated",
-      value: max[0],
-    };
-  }
-  return { text: "—", value: null };
+/** One speed cell. Empty source becomes an em dash. Several figures stay slash-separated. */
+export function speedCell(raw: string): { text: string; value: number | null; title?: string } {
+  const nums = speedFigures(raw);
+  if (!nums.length) return { text: "—", value: null };
+  const text = nums.map((value) => fmtOneDecimal(value)).join("/");
+  const source = (raw || "").trim();
+  return { text, value: nums[0], title: source && source !== text ? source : undefined };
+}
+
+export function speedInRange(raw: string, min: number | null, max: number | null): boolean {
+  if (min == null && max == null) return true;
+  const nums = speedFigures(raw);
+  if (!nums.length) return false;
+  return nums.some((value) => (min == null || value >= min) && (max == null || value <= max));
 }
 
 function voltLabel(value: number): string {
@@ -339,6 +353,10 @@ export interface FilterState {
   torqueMax: string;
   massMax: string;
   priceMax: string;
+  ratedRpmMin: string;
+  ratedRpmMax: string;
+  maxRpmMin: string;
+  maxRpmMax: string;
   driver: "all" | Tri;
   hollow: "all" | Tri;
   ip: IpFilter;
@@ -357,6 +375,10 @@ export function emptyFilters(): FilterState {
     torqueMax: "",
     massMax: "",
     priceMax: "",
+    ratedRpmMin: "",
+    ratedRpmMax: "",
+    maxRpmMin: "",
+    maxRpmMax: "",
     driver: "all",
     hollow: "all",
     ip: "all",
@@ -375,6 +397,8 @@ export function activeFilterCount(f: FilterState): number {
   if (f.torqueMin.trim() || f.torqueMax.trim()) n += 1;
   if (f.massMax.trim()) n += 1;
   if (f.priceMax.trim()) n += 1;
+  if (f.ratedRpmMin.trim() || f.ratedRpmMax.trim()) n += 1;
+  if (f.maxRpmMin.trim() || f.maxRpmMax.trim()) n += 1;
   if (f.driver !== "all") n += 1;
   if (f.hollow !== "all") n += 1;
   if (f.ip !== "all") n += 1;
@@ -445,6 +469,8 @@ export function matches(a: Actuator, f: FilterState): boolean {
   if (massMax != null && a.mass_g / 1000 > massMax) return false;
   const priceMax = numOrNull(f.priceMax);
   if (priceMax != null && (a.approx_price_USD == null || a.approx_price_USD > priceMax)) return false;
+  if (!speedInRange(a.rated_speed_rpm, numOrNull(f.ratedRpmMin), numOrNull(f.ratedRpmMax))) return false;
+  if (!speedInRange(a.max_speed_rpm, numOrNull(f.maxRpmMin), numOrNull(f.maxRpmMax))) return false;
   if (f.driver !== "all" && triKey(a.driver_integrated) !== f.driver) return false;
   if (f.hollow !== "all" && triKey(a.hollow_shaft) !== f.hollow) return false;
   return true;
@@ -462,6 +488,7 @@ export type SortKey =
   | "mass_g"
   | "torque_density_Nm_per_kg"
   | "speed"
+  | "max_speed"
   | "voltage_V"
   | "encoders"
   | "ip_rating"
@@ -482,6 +509,7 @@ const NUMERIC_SORT = new Set<SortKey>([
   "mass_g",
   "torque_density_Nm_per_kg",
   "speed",
+  "max_speed",
   "encoders",
   "approx_price_USD",
 ]);
@@ -514,7 +542,9 @@ function sortValue(a: Actuator, key: SortKey): string | number | null {
     case "torque_density_Nm_per_kg":
       return a.torque_density_Nm_per_kg;
     case "speed":
-      return shownSpeed(a).value;
+      return speedCell(a.rated_speed_rpm).value;
+    case "max_speed":
+      return speedCell(a.max_speed_rpm).value;
     case "voltage_V":
       return nominalVoltageValue(a.voltage_V);
     case "encoders": {
@@ -526,7 +556,7 @@ function sortValue(a: Actuator, key: SortKey): string | number | null {
     case "ip_rating":
       return a.ip_rating;
     case "comms":
-      return a.comms;
+      return commsLabel(a.comms);
     case "driver_integrated":
       return a.driver_integrated;
     case "hollow_shaft":
@@ -574,6 +604,35 @@ export function fmtUsd(n: number | null | undefined): string {
 export function fmtRatioNumber(n: number | null | undefined): string {
   if (n == null || Number.isNaN(n)) return "—";
   return Number.isInteger(n) ? String(n) : fmtNum(n, 3);
+}
+
+export function fmtTableNum(n: number | null | undefined): string {
+  if (n == null || Number.isNaN(n)) return "—";
+  return fmtOneDecimal(n);
+}
+
+export function fmtTableKg(g: number | null | undefined): string {
+  if (g == null) return "—";
+  return fmtOneDecimal(g / 1000);
+}
+
+export function fmtTableRatio(n: number | null | undefined): string {
+  if (n == null || Number.isNaN(n)) return "—";
+  return `${fmtOneDecimal(n)}:1`;
+}
+
+export function tableVoltage(raw: string): string {
+  const label = nominalVoltage(raw);
+  if (!label) return "";
+  const value = Number(label.slice(0, -1));
+  if (!Number.isFinite(value)) return label;
+  return `${fmtOneDecimal(value)}V`;
+}
+
+export function driverLabel(v: string): string {
+  if (v === "y") return "Integrated";
+  if (v === "n") return "External";
+  return "—";
 }
 
 export function fmtRatio(n: number | null | undefined): string {
