@@ -107,8 +107,16 @@ for (const row of data) {
     console.error(`peak torque missing on ${row.model}`);
     process.exit(1);
   }
-  if (typeof row.mass_g !== "number" || row.mass_g <= 0) {
-    console.error(`mass missing on ${row.model}`);
+  if (row.mass_g != null && (typeof row.mass_g !== "number" || row.mass_g <= 0)) {
+    console.error(`mass must be a positive number or null on ${row.model}`);
+    process.exit(1);
+  }
+  if (row.torque_density_Nm_per_kg != null && typeof row.torque_density_Nm_per_kg !== "number") {
+    console.error(`torque density must be a number or null on ${row.model}`);
+    process.exit(1);
+  }
+  if ((row.mass_g == null) !== (row.torque_density_Nm_per_kg == null)) {
+    console.error(`mass and torque density must both be blank or both be set on ${row.model}`);
     process.exit(1);
   }
   const source = String(row.spec_source || "").trim().toLowerCase();

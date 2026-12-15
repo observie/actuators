@@ -21,7 +21,7 @@ export interface Actuator {
   voltage_V: string;
   rated_current_A: string;
   peak_current_A: string;
-  mass_g: number;
+  mass_g: number | null;
   outer_diameter_mm: number | null;
   length_mm: number | null;
   torque_density_Nm_per_kg: number | null;
@@ -529,7 +529,7 @@ export function matches(a: Actuator, f: FilterState): boolean {
   if (tMin != null && a.peak_torque_Nm < tMin) return false;
   if (tMax != null && a.peak_torque_Nm > tMax) return false;
   const massMax = numOrNull(f.massMax);
-  if (massMax != null && a.mass_g / 1000 > massMax) return false;
+  if (massMax != null && (a.mass_g == null || a.mass_g / 1000 > massMax)) return false;
   const priceMax = numOrNull(f.priceMax);
   if (priceMax != null && (a.approx_price_USD == null || a.approx_price_USD > priceMax)) return false;
   const perDollarMin = numOrNull(f.nmPerDollarMin);
