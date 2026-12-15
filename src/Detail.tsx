@@ -7,7 +7,10 @@ import {
   fmtNum,
   fmtRatio,
   fmtSpeed,
+  fmtTorquePerDollar,
   fmtUsd,
+  TORQUE_PER_DOLLAR_NOTE,
+  torquePerDollar,
   safeHttpUrl,
   textOrDash,
   ynLong,
@@ -206,6 +209,8 @@ export function Detail({ actuator, onClose }: Props) {
         <h3>Commercial</h3>
         <dl className="detail-grid">
           <Field label="Approx. price" value={fmtUsd(actuator.approx_price_USD)} />
+          <Field label="N·m/$" value={fmtTorquePerDollar(torquePerDollar(actuator))} />
+          <div className="fine detail-span">{TORQUE_PER_DOLLAR_NOTE}</div>
           <Field label="Price source" value={textOrDash(actuator.price_source)} />
           <Field label="Typical use" value={textOrDash(actuator.typical_use)} />
           <Field label="Robots" value={textOrDash(actuator.notable_robots_using_it)} />

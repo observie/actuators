@@ -1,3 +1,5 @@
+import { TORQUE_PER_DOLLAR_NOTE } from "./model";
+
 type Props = {
   updated: string;
 };
@@ -26,6 +28,7 @@ export function Methodology({ updated }: Props) {
         <code>approx_price_USD</code> is a list price or a reseller price on the verification date. It excludes tax and
         shipping and is not a quote. Blank means no public price was found. A max-price filter hides those rows.
       </p>
+      <p>{TORQUE_PER_DOLLAR_NOTE}</p>
       <h3>What counts as quasi-direct-drive here</h3>
       <p>
         Gear ratio is greater than 1:1 and at most 50:1. Ratios above 50:1 are excluded, including harmonic drives.

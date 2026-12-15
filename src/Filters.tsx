@@ -262,6 +262,34 @@ export function Filters({ filters, shown, total, unpricedHidden, onChange, searc
             />
           </div>
         </fieldset>
+        <fieldset className="range" title="Peak torque (N·m) divided by the listed single-unit price in USD from the vendor or reseller page. Excludes shipping, tax, and volume discounts. Blank where peak torque or price isn't published.">
+          <legend>N·m/$</legend>
+          <div className="range-inputs">
+            <input
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="any"
+              placeholder="min"
+              aria-label="Minimum peak torque per dollar"
+              value={filters.nmPerDollarMin}
+              data-testid="nm-per-dollar-min"
+              onChange={(event) => patch({ nmPerDollarMin: event.target.value })}
+            />
+            <span aria-hidden="true">to</span>
+            <input
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="any"
+              placeholder="max"
+              aria-label="Maximum peak torque per dollar"
+              value={filters.nmPerDollarMax}
+              data-testid="nm-per-dollar-max"
+              onChange={(event) => patch({ nmPerDollarMax: event.target.value })}
+            />
+          </div>
+        </fieldset>
         <fieldset className="range">
           <legend>Rated rpm</legend>
           <div className="range-inputs">

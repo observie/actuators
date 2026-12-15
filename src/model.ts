@@ -353,6 +353,8 @@ export interface FilterState {
   torqueMax: string;
   massMax: string;
   priceMax: string;
+  nmPerDollarMin: string;
+  nmPerDollarMax: string;
   ratedRpmMin: string;
   ratedRpmMax: string;
   maxRpmMin: string;
@@ -375,6 +377,8 @@ export function emptyFilters(): FilterState {
     torqueMax: "",
     massMax: "",
     priceMax: "",
+    nmPerDollarMin: "",
+    nmPerDollarMax: "",
     ratedRpmMin: "",
     ratedRpmMax: "",
     maxRpmMin: "",
@@ -397,6 +401,7 @@ export function activeFilterCount(f: FilterState): number {
   if (f.torqueMin.trim() || f.torqueMax.trim()) n += 1;
   if (f.massMax.trim()) n += 1;
   if (f.priceMax.trim()) n += 1;
+  if (f.nmPerDollarMin.trim() || f.nmPerDollarMax.trim()) n += 1;
   if (f.ratedRpmMin.trim() || f.ratedRpmMax.trim()) n += 1;
   if (f.maxRpmMin.trim() || f.maxRpmMax.trim()) n += 1;
   if (f.driver !== "all") n += 1;
@@ -469,6 +474,14 @@ export function matches(a: Actuator, f: FilterState): boolean {
   if (massMax != null && a.mass_g / 1000 > massMax) return false;
   const priceMax = numOrNull(f.priceMax);
   if (priceMax != null && (a.approx_price_USD == null || a.approx_price_USD > priceMax)) return false;
+  const perDollarMin = numOrNull(f.nmPerDollarMin);
+  const perDollarMax = numOrNull(f.nmPerDollarMax);
+  if (perDollarMin != null || perDollarMax != null) {
+    const perDollar = torquePerDollar(a);
+    if (perDollar == null) return false;
+    if (perDollarMin != null && perDollar < perDollarMin) return false;
+    if (perDollarMax != null && perDollar > perDollarMax) return false;
+  }
   if (!speedInRange(a.rated_speed_rpm, numOrNull(f.ratedRpmMin), numOrNull(f.ratedRpmMax))) return false;
   if (!speedInRange(a.max_speed_rpm, numOrNull(f.maxRpmMin), numOrNull(f.maxRpmMax))) return false;
   if (f.driver !== "all" && triKey(a.driver_integrated) !== f.driver) return false;
@@ -495,7 +508,8 @@ export type SortKey =
   | "comms"
   | "driver_integrated"
   | "hollow_shaft"
-  | "approx_price_USD";
+  | "approx_price_USD"
+  | "nm_per_dollar";
 
 export interface SortState {
   key: SortKey;
@@ -512,6 +526,7 @@ const NUMERIC_SORT = new Set<SortKey>([
   "max_speed",
   "encoders",
   "approx_price_USD",
+  "nm_per_dollar",
 ]);
 
 export function toggleSort(current: SortState, key: SortKey): SortState {
@@ -563,6 +578,8 @@ function sortValue(a: Actuator, key: SortKey): string | number | null {
       return a.hollow_shaft;
     case "approx_price_USD":
       return a.approx_price_USD;
+    case "nm_per_dollar":
+      return torquePerDollar(a);
   }
 }
 
@@ -594,6 +611,22 @@ export function fmtNum(n: number | null | undefined, digits = 2): string {
 export function fmtKg(g: number | null | undefined): string {
   if (g == null) return "—";
   return fmtNum(g / 1000, 3);
+}
+
+export const TORQUE_PER_DOLLAR_NOTE =
+  "Peak torque (N·m) divided by the listed single-unit price in USD from the vendor or reseller page. Excludes shipping, tax, and volume discounts. Blank where peak torque or price isn't published.";
+
+export function torquePerDollar(row: Actuator): number | null {
+  const price = row.approx_price_USD;
+  const torque = row.peak_torque_Nm;
+  if (typeof price !== "number" || !Number.isFinite(price) || price <= 0) return null;
+  if (typeof torque !== "number" || !Number.isFinite(torque)) return null;
+  return torque / price;
+}
+
+export function fmtTorquePerDollar(n: number | null | undefined): string {
+  if (n == null || !Number.isFinite(n)) return "—";
+  return n.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
 }
 
 export function fmtUsd(n: number | null | undefined): string {

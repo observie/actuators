@@ -9,7 +9,10 @@ import {
   fmtTableKg,
   fmtTableNum,
   fmtTableRatio,
+  fmtTorquePerDollar,
   fmtUsd,
+  TORQUE_PER_DOLLAR_NOTE,
+  torquePerDollar,
   idOf,
   speedCell,
   tableVoltage,
@@ -42,6 +45,7 @@ const COLS: { key: SortKey; label: string; num?: boolean; title?: string }[] = [
   { key: "voltage_V", label: "V", num: true, title: "Rated voltage. Full range in the detail pane." },
   { key: "encoders", label: "Enc", num: true, title: "Encoder count (2 = motor + output side)" },
   { key: "approx_price_USD", label: "Price", num: true, title: "Approximate price, USD" },
+  { key: "nm_per_dollar", label: "N·m/$", num: true, title: TORQUE_PER_DOLLAR_NOTE },
   { key: "comms", label: "Comms", title: "Communication interface" },
   { key: "driver_integrated", label: "Driver", title: "Integrated or external driver" },
   { key: "hollow_shaft", label: "Hollow shaft", title: "Hollow shaft" },
@@ -186,6 +190,8 @@ function cell(a: Actuator, key: SortKey): { node: ReactNode; title?: string } {
       return { node: ynCompact(a.hollow_shaft) };
     case "approx_price_USD":
       return { node: fmtUsd(a.approx_price_USD), title: a.price_source };
+    case "nm_per_dollar":
+      return { node: fmtTorquePerDollar(torquePerDollar(a)), title: TORQUE_PER_DOLLAR_NOTE };
   }
 }
 
@@ -325,6 +331,10 @@ export function Table({ rows, sort, selected, onSort, onSortState, onSelect }: P
                 <div>
                   <dt>Price</dt>
                   <dd>{fmtUsd(row.approx_price_USD)}</dd>
+                </div>
+                <div>
+                  <dt title={TORQUE_PER_DOLLAR_NOTE}>N·m/$</dt>
+                  <dd>{fmtTorquePerDollar(torquePerDollar(row))}</dd>
                 </div>
                 <div>
                   <dt>Comms</dt>
