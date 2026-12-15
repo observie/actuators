@@ -5,6 +5,7 @@ import {
   type SortState,
   commsLabel,
   driverLabel,
+  madeInLabel,
   encoderLabel,
   fmtTableKg,
   fmtTableNum,
@@ -51,6 +52,7 @@ const COLS: { key: SortKey; label: string; num?: boolean; title?: string }[] = [
   { key: "hollow_shaft", label: "Hollow shaft", title: "Hollow shaft" },
   { key: "gear_type", label: "Gear", title: "Gear type" },
   { key: "ip_rating", label: "IP", title: "Water/dust resistance (IP rating)" },
+  { key: "made_in", label: "Made in", title: "Country of manufacture. Unknown where no vendor, factory, or reseller statement was found." },
 ];
 
 function HorizontalBar() {
@@ -188,6 +190,11 @@ function cell(a: Actuator, key: SortKey): { node: ReactNode; title?: string } {
       return { node: driverLabel(a.driver_integrated) };
     case "hollow_shaft":
       return { node: ynCompact(a.hollow_shaft) };
+    case "made_in":
+      return {
+        node: madeInLabel(a),
+        title: a.made_in_basis || (a.made_in ? a.made_in : "Unknown"),
+      };
     case "approx_price_USD":
       return { node: fmtUsd(a.approx_price_USD), title: a.price_source };
     case "nm_per_dollar":
@@ -347,6 +354,10 @@ export function Table({ rows, sort, selected, onSort, onSortState, onSelect }: P
                 <div>
                   <dt title="Water/dust resistance (IP rating)">IP</dt>
                   <dd>{textOrDash(row.ip_rating)}</dd>
+                </div>
+                <div>
+                  <dt>Made in</dt>
+                  <dd>{madeInLabel(row)}</dd>
                 </div>
               </dl>
             </article>

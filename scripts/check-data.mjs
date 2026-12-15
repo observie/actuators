@@ -10,6 +10,11 @@ const required = [
   "vendor",
   "model",
   "vendor_country",
+  "hq_country",
+  "hq_source",
+  "made_in",
+  "made_in_basis",
+  "made_in_source",
   "gear_type",
   "gear_ratio",
   "rated_torque_Nm",
@@ -141,6 +146,22 @@ for (const row of data) {
     console.error(`encoder_count_source required on ${row.model}`);
     process.exit(1);
   }
+  if (!row.hq_country || typeof row.hq_country !== "string") {
+    console.error(`hq_country required on ${row.model}`);
+    process.exit(1);
+  }
+  if (!String(row.hq_source || "").startsWith("http")) {
+    console.error(`hq_source required on ${row.model}`);
+    process.exit(1);
+  }
+  if (row.made_in != null && typeof row.made_in !== "string") {
+    console.error(`made_in must be a string or null on ${row.model}`);
+    process.exit(1);
+  }
+  if (row.made_in && !String(row.made_in_source || "").startsWith("http")) {
+    console.error(`made_in_source required on ${row.model}`);
+    process.exit(1);
+  }
   if (typeof row.ip_note !== "string") {
     console.error(`ip_note must be a string on ${row.model}`);
     process.exit(1);
@@ -153,7 +174,8 @@ for (const row of data) {
     console.error(`ip_rating_source required on ${row.model}`);
     process.exit(1);
   }
-  for (const link of ["product_url", "datasheet_url", "encoder_count_source", "ip_rating_source", "gear_type_source_url", "gear_ratio_source_url"]) {
+  const links = ["product_url", "datasheet_url", "encoder_count_source", "ip_rating_source", "gear_type_source_url", "gear_ratio_source_url", "hq_source"];
+  for (const link of links) {
     const url = String(row[link] || "");
     if (!url) continue;
     let parsed;
@@ -165,6 +187,20 @@ for (const row of data) {
     }
     if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
       console.error(`${link} must be http(s) on ${row.model}`);
+      process.exit(1);
+    }
+  }
+  for (const url of String(row.made_in_source || "").split(/\s*;\s*/)) {
+    if (!url.trim()) continue;
+    let parsed;
+    try {
+      parsed = new URL(url.trim());
+    } catch {
+      console.error(`bad made_in_source on ${row.model}`);
+      process.exit(1);
+    }
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      console.error(`made_in_source must be http(s) on ${row.model}`);
       process.exit(1);
     }
   }

@@ -11,6 +11,8 @@ import {
   activeFilterCount,
   emptyFilters,
   filtersActive,
+  HQ_COUNTRIES,
+  MADE_IN_COUNTRIES,
   vendorModelCounts,
   vendors,
 } from "./model";
@@ -69,6 +71,18 @@ export function Filters({ filters, shown, total, unpricedHidden, onChange, searc
   function toggleEncoder(id: EncoderCount) {
     const has = filters.encoders.includes(id);
     patch({ encoders: has ? filters.encoders.filter((item) => item !== id) : [...filters.encoders, id] });
+  }
+
+  function toggleMadeIn(country: string) {
+    const has = filters.madeIn.includes(country);
+    patch({ madeIn: has ? filters.madeIn.filter((item) => item !== country) : [...filters.madeIn, country] });
+  }
+
+  function toggleHq(country: string) {
+    const has = filters.hqCountries.includes(country);
+    patch({
+      hqCountries: has ? filters.hqCountries.filter((item) => item !== country) : [...filters.hqCountries, country],
+    });
   }
 
   function toggleVoltage(bucket: VoltageBucket) {
@@ -171,6 +185,40 @@ export function Filters({ filters, shown, total, unpricedHidden, onChange, searc
                 onClick={() => toggleComms(tag)}
               >
                 {tag}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset className="chipset" title="Country of manufacture. Unknown means no vendor, factory, or reseller statement was found for that model.">
+          <legend>Made in</legend>
+          <div className="chips">
+            {MADE_IN_COUNTRIES.map((country) => (
+              <button
+                key={country}
+                type="button"
+                className="chip"
+                aria-pressed={filters.madeIn.includes(country)}
+                data-testid={`made-in-${country}`}
+                onClick={() => toggleMadeIn(country)}
+              >
+                {country}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset className="chipset" title="Brand headquarters country.">
+          <legend>HQ</legend>
+          <div className="chips">
+            {HQ_COUNTRIES.map((country) => (
+              <button
+                key={country}
+                type="button"
+                className="chip"
+                aria-pressed={filters.hqCountries.includes(country)}
+                data-testid={`hq-${country}`}
+                onClick={() => toggleHq(country)}
+              >
+                {country}
               </button>
             ))}
           </div>

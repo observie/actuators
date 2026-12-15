@@ -36,6 +36,12 @@ export function Methodology({ updated }: Props) {
         (13–40:1), or borderline (&gt;40:1). Direct-drive frameless motors are out of scope. Blank gear type means the
         source did not state planetary, cycloidal, or another type.
       </p>
+      <h3>Country of origin</h3>
+      <p>
+        HQ comes from company sites and registries. Made in is filled only where a vendor, its factory information, or a
+        reseller states origin for that product. Alibaba “place of origin” listings were not used, because they
+        contradicted each other. Otherwise the cell is Unknown.
+      </p>
       <h3>Spec source</h3>
       <p>
         The provenance line in the detail view records where the figures were read. A vendor source is the vendor’s

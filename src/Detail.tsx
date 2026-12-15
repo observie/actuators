@@ -2,7 +2,10 @@ import { useEffect, useId, useRef } from "react";
 import {
   type Actuator,
   classKey,
+  countryShort,
   fmtKg,
+  madeInLabel,
+  originLinks,
   encoderLabel,
   fmtNum,
   fmtRatio,
@@ -174,6 +177,35 @@ export function Detail({ actuator, onClose }: Props) {
           <Field label="Outer diameter" value={actuator.outer_diameter_mm == null ? "—" : `${fmtNum(actuator.outer_diameter_mm, 1)} mm`} />
           <Field label="Length" value={actuator.length_mm == null ? "—" : `${fmtNum(actuator.length_mm, 1)} mm`} />
           <Field label="Hollow shaft" value={ynLong(actuator.hollow_shaft, "Yes", "No")} />
+          <Field label="HQ" value={countryShort(actuator.hq_country)} />
+          <div>
+            <dt>HQ source</dt>
+            <dd>
+              {safeHttpUrl(actuator.hq_source) ? (
+                <a href={safeHttpUrl(actuator.hq_source) ?? undefined} target="_blank" rel="noreferrer noopener">
+                  Source
+                </a>
+              ) : (
+                "—"
+              )}
+            </dd>
+          </div>
+          <Field label="Made in" value={madeInLabel(actuator)} />
+          <div className="detail-span">
+            <dt>Made in source</dt>
+            <dd>
+              {originLinks(actuator.made_in_source).flatMap((raw) => {
+                const url = safeHttpUrl(raw);
+                return url ? (
+                  <a key={url} href={url} target="_blank" rel="noreferrer noopener">
+                    Source
+                  </a>
+                ) : [];
+              })}
+              {originLinks(actuator.made_in_source).length === 0 ? "—" : null}
+              {actuator.made_in_basis ? <span className="source-note">{actuator.made_in_basis}</span> : null}
+            </dd>
+          </div>
         </dl>
 
         <h3>Torque and speed</h3>
