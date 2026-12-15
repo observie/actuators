@@ -7796,7 +7796,7 @@
   "product_url": "https://www.robstride.com",
   "datasheet_url": "https://github.com/RobStride/Product_Information",
   "last_verified": "2026-12-14",
-  "notes": "Vendor README (spec doc 2026-07-13) lists RMB list price 499; rated torque needs the stated aluminium heat-sink; rated measured at 100 rpm. Currents are phase peak (Apk) from user manual. OD/length from reseller listing, not vendor.",
+  "notes": "Vendor README (spec doc 2026-07-13) lists RMB list price 499; rated torque needs the stated aluminium heat-sink; rated measured at 100 rpm. Currents are phase peak (Apk) from user manual. OD and length from the vendor RS series spec brochure (2026.12.08).",
   "qdd_class": "QDD (<=12:1)",
   "gear_type_basis": "stated (vendor)",
   "gear_stages": "",
@@ -7807,7 +7807,7 @@
   "gear_type_supporting_sources": "",
   "gear_ratio_source_url": "",
   "current_basis": "phase (Apk)",
-  "spec_source": "vendor (README + manual); OD/length reseller"
+  "spec_source": "vendor (README + manual); OD/length from the RS series spec brochure (2026.12.08)"
  },
  {
   "vendor": "RobStride (Lingzu)",
@@ -7851,7 +7851,7 @@
   "product_url": "https://aifitlab.com/products/robstride-edulite-05-motor",
   "datasheet_url": "",
   "last_verified": "2026-12-14",
-  "notes": "Not in RobStride 2026-07-13 spec document / GitHub product info; reseller listing only. Treat as unverified.",
+  "notes": "Not in the RobStride 2026-07-13 spec document. Dimensions from the vendor EL series spec brochure (2026.09.22). Other figures from a reseller listing.",
   "qdd_class": "QDD (<=12:1)",
   "gear_type_basis": "stated (vendor)",
   "gear_stages": "",
@@ -7906,7 +7906,7 @@
   "product_url": "https://www.robstride.com",
   "datasheet_url": "https://github.com/RobStride/Product_Information",
   "last_verified": "2026-12-14",
-  "notes": "Vendor README (spec doc 2026-07-13) lists RMB list price 598; rated torque needs the stated aluminium heat-sink; rated measured at 100 rpm. Currents are phase peak (Apk) from user manual. OD/length from reseller listing, not vendor.",
+  "notes": "Vendor README (spec doc 2026-07-13) lists RMB list price 598; rated torque needs the stated aluminium heat-sink; rated measured at 100 rpm. Currents are phase peak (Apk) from user manual. OD and length from the vendor RS series spec brochure (2026.12.08).",
   "qdd_class": "QDD (<=12:1)",
   "gear_type_basis": "stated (vendor)",
   "gear_stages": "",
@@ -7917,7 +7917,7 @@
   "gear_type_supporting_sources": "",
   "gear_ratio_source_url": "",
   "current_basis": "phase (Apk)",
-  "spec_source": "vendor (README + manual); OD/length reseller"
+  "spec_source": "vendor (README + manual); OD/length from the RS series spec brochure (2026.12.08)"
  },
  {
   "vendor": "RobStride (Lingzu)",
@@ -7939,7 +7939,7 @@
   "peak_current_A": "23",
   "mass_g": 380.0,
   "outer_diameter_mm": 78.5,
-  "length_mm": 40.0,
+  "length_mm": 41.5,
   "torque_density_Nm_per_kg": 44.7,
   "encoder": "single, 14-bit",
   "encoder_count": 1,
@@ -7961,7 +7961,7 @@
   "product_url": "https://www.robstride.com",
   "datasheet_url": "https://github.com/RobStride/Product_Information",
   "last_verified": "2026-12-14",
-  "notes": "Vendor README (spec doc 2026-07-13) lists RMB list price 599; rated torque needs the stated aluminium heat-sink; rated measured at 100 rpm. Currents are phase peak (Apk) from user manual. OD/length from reseller listing, not vendor.",
+  "notes": "Vendor README (spec doc 2026-07-13) lists RMB list price 599; rated torque needs the stated aluminium heat-sink; rated measured at 100 rpm. Currents are phase peak (Apk) from user manual. OD and length from the vendor RS series spec brochure (2026.12.08).",
   "qdd_class": "QDD (<=12:1)",
   "gear_type_basis": "stated (vendor)",
   "gear_stages": "",
@@ -7972,7 +7972,7 @@
   "gear_type_supporting_sources": "",
   "gear_ratio_source_url": "",
   "current_basis": "phase (Apk)",
-  "spec_source": "vendor (README + manual); OD/length reseller"
+  "spec_source": "vendor (README + manual); OD/length from the RS series spec brochure (2026.12.08)"
  },
  {
   "vendor": "RobStride (Lingzu)",
@@ -7994,7 +7994,7 @@
   "peak_current_A": "23",
   "mass_g": 380.0,
   "outer_diameter_mm": 78.5,
-  "length_mm": 45.5,
+  "length_mm": 41.5,
   "torque_density_Nm_per_kg": 44.7,
   "encoder": "dual, 14-bit",
   "encoder_count": 2,
@@ -8016,7 +8016,7 @@
   "product_url": "https://www.robstride.com",
   "datasheet_url": "https://github.com/RobStride/Product_Information",
   "last_verified": "2026-12-14",
-  "notes": "Vendor README (spec doc 2026-07-13) lists RMB list price 699; rated torque needs the stated aluminium heat-sink; rated measured at 100 rpm. Currents are phase peak (Apk) from user manual. OD/length from reseller listing, not vendor.",
+  "notes": "Vendor README (spec doc 2026-07-13) lists RMB list price 699; rated torque needs the stated aluminium heat-sink; rated measured at 100 rpm. Currents are phase peak (Apk) from user manual. OD and length from the vendor RS series spec brochure (2026.12.08).",
   "qdd_class": "QDD (<=12:1)",
   "gear_type_basis": "stated (vendor)",
   "gear_stages": "",
@@ -8027,7 +8027,7 @@
   "gear_type_supporting_sources": "",
   "gear_ratio_source_url": "",
   "current_basis": "phase (Apk)",
-  "spec_source": "vendor (README + manual); OD/length reseller"
+  "spec_source": "vendor (README + manual); OD/length from the RS series spec brochure (2026.12.08)"
  },
  {
   "vendor": "RobStride (Lingzu)",
@@ -8048,8 +8048,8 @@
   "rated_current_A": "7",
   "peak_current_A": "23",
   "mass_g": 490.0,
-  "outer_diameter_mm": null,
-  "length_mm": null,
+  "outer_diameter_mm": 81.0,
+  "length_mm": 44.0,
   "torque_density_Nm_per_kg": 34.7,
   "encoder": "dual, 14-bit",
   "encoder_count": 2,
@@ -8071,7 +8071,7 @@
   "product_url": "https://www.robstride.com",
   "datasheet_url": "https://github.com/RobStride/Product_Information",
   "last_verified": "2026-12-14",
-  "notes": "Vendor README (spec doc 2026-07-13) lists RMB list price 999; rated torque needs the stated aluminium heat-sink; rated measured at 100 rpm. Currents are phase peak (Apk) from user manual. OD/length from reseller listing, not vendor. OD/length not given (reseller values looked wrong).",
+  "notes": "Vendor README (spec doc 2026-07-13) lists RMB list price 999; rated torque needs the stated aluminium heat-sink; rated measured at 100 rpm. Currents are phase peak (Apk) from user manual. OD and length from the vendor RS series spec brochure (2026.12.08).",
   "qdd_class": "QDD (<=12:1)",
   "gear_type_basis": "stated (vendor)",
   "gear_stages": "",
@@ -8082,7 +8082,7 @@
   "gear_type_supporting_sources": "",
   "gear_ratio_source_url": "",
   "current_basis": "phase (Apk)",
-  "spec_source": "vendor (README + manual); OD/length reseller"
+  "spec_source": "vendor (README + manual); OD/length from the RS series spec brochure (2026.12.08)"
  },
  {
   "vendor": "RobStride (Lingzu)",
@@ -8103,7 +8103,7 @@
   "rated_current_A": "14.3",
   "peak_current_A": "57",
   "mass_g": 621.0,
-  "outer_diameter_mm": 88.0,
+  "outer_diameter_mm": 82.0,
   "length_mm": 49.0,
   "torque_density_Nm_per_kg": 58.0,
   "encoder": "dual, 14-bit",
@@ -8126,7 +8126,7 @@
   "product_url": "https://www.robstride.com",
   "datasheet_url": "https://github.com/RobStride/Product_Information",
   "last_verified": "2026-12-14",
-  "notes": "Vendor README (spec doc 2026-07-13) lists RMB list price 849; rated torque needs the stated aluminium heat-sink; rated measured at 100 rpm. Currents are phase peak (Apk) from user manual. OD/length from reseller listing, not vendor.",
+  "notes": "Vendor README (spec doc 2026-07-13) lists RMB list price 849; rated torque needs the stated aluminium heat-sink; rated measured at 100 rpm. Currents are phase peak (Apk) from user manual. OD and length from the vendor RS series spec brochure (2026.12.08).",
   "qdd_class": "QDD (<=12:1)",
   "gear_type_basis": "stated (vendor)",
   "gear_stages": "",
@@ -8137,7 +8137,7 @@
   "gear_type_supporting_sources": "",
   "gear_ratio_source_url": "",
   "current_basis": "phase (Apk)",
-  "spec_source": "vendor (README + manual); OD/length reseller"
+  "spec_source": "vendor (README + manual); OD/length from the RS series spec brochure (2026.12.08)"
  },
  {
   "vendor": "RobStride (Lingzu)",
@@ -8158,8 +8158,8 @@
   "rated_current_A": "",
   "peak_current_A": "",
   "mass_g": 460.0,
-  "outer_diameter_mm": null,
-  "length_mm": null,
+  "outer_diameter_mm": 57.0,
+  "length_mm": 59.1,
   "torque_density_Nm_per_kg": 91.3,
   "encoder": "",
   "encoder_count": 2,
@@ -8181,7 +8181,7 @@
   "product_url": "https://aifitlab.com/products/robstride-10p-motor",
   "datasheet_url": "",
   "last_verified": "2026-12-14",
-  "notes": "Not in RobStride 2026-07-13 spec document / GitHub product info; reseller listing only. Treat as unverified.",
+  "notes": "Not in the RobStride 2026-07-13 spec document. Dimensions from the vendor RS series spec brochure (2026.12.08). Other figures from a reseller listing.",
   "qdd_class": "low-ratio (13-40:1)",
   "gear_type_basis": "stated (vendor)",
   "gear_stages": "",
@@ -8213,8 +8213,8 @@
   "rated_current_A": "13",
   "peak_current_A": "43",
   "mass_g": 900.0,
-  "outer_diameter_mm": 106.0,
-  "length_mm": 56.0,
+  "outer_diameter_mm": 98.0,
+  "length_mm": 54.1,
   "torque_density_Nm_per_kg": 66.7,
   "encoder": "dual, 14-bit",
   "encoder_count": 2,
@@ -8236,7 +8236,7 @@
   "product_url": "https://www.robstride.com",
   "datasheet_url": "https://github.com/RobStride/Product_Information",
   "last_verified": "2026-12-14",
-  "notes": "Vendor README (spec doc 2026-07-13) lists RMB list price 999; rated torque needs the stated aluminium heat-sink; rated measured at 100 rpm. Currents are phase peak (Apk) from user manual. OD/length from reseller listing, not vendor. Manual (261013) says rated 20 N·m and 880 g; README says 21 N·m and 900 g.",
+  "notes": "Vendor README (spec doc 2026-07-13) lists RMB list price 999; rated torque needs the stated aluminium heat-sink; rated measured at 100 rpm. Currents are phase peak (Apk) from user manual. OD and length from the vendor RS series spec brochure (2026.12.08). Manual (261013) says rated 20 N·m and 880 g; README says 21 N·m and 900 g.",
   "qdd_class": "QDD (<=12:1)",
   "gear_type_basis": "stated (vendor)",
   "gear_stages": "",
@@ -8247,7 +8247,7 @@
   "gear_type_supporting_sources": "",
   "gear_ratio_source_url": "",
   "current_basis": "phase (Apk)",
-  "spec_source": "vendor (README + manual); OD/length reseller"
+  "spec_source": "vendor (README + manual); OD/length from the RS series spec brochure (2026.12.08)"
  },
  {
   "vendor": "RobStride (Lingzu)",
@@ -8269,7 +8269,7 @@
   "peak_current_A": "90",
   "mass_g": 1420.0,
   "outer_diameter_mm": 120.0,
-  "length_mm": 56.0,
+  "length_mm": null,
   "torque_density_Nm_per_kg": 84.5,
   "encoder": "dual, 14-bit",
   "encoder_count": 2,
@@ -8291,7 +8291,7 @@
   "product_url": "https://www.robstride.com",
   "datasheet_url": "https://github.com/RobStride/Product_Information",
   "last_verified": "2026-12-14",
-  "notes": "Vendor README (spec doc 2026-07-13) lists RMB list price 1199; rated torque needs the stated aluminium heat-sink; rated measured at 100 rpm. Currents are phase peak (Apk) from user manual. OD/length from reseller listing, not vendor. Rated 40 N·m with 345x345 mm heat-sink, 35 N·m with 220x200 mm.",
+  "notes": "Vendor README (spec doc 2026-07-13) lists RMB list price 1199; rated torque needs the stated aluminium heat-sink; rated measured at 100 rpm. Currents are phase peak (Apk) from user manual. Outer diameter from the vendor RS series spec brochure (2026.12.08). Length not published. Rated 40 N·m with 345x345 mm heat-sink, 35 N·m with 220x200 mm.",
   "qdd_class": "QDD (<=12:1)",
   "gear_type_basis": "stated (vendor)",
   "gear_stages": "",
@@ -8302,7 +8302,7 @@
   "gear_type_supporting_sources": "",
   "gear_ratio_source_url": "",
   "current_basis": "phase (Apk)",
-  "spec_source": "vendor (README + manual); OD/length reseller"
+  "spec_source": "vendor (README + manual); OD from the RS series spec brochure (2026.12.08); length not published"
  },
  {
   "vendor": "Steadywin",
