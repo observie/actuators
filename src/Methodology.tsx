@@ -84,6 +84,12 @@ export function Methodology({ updated }: Props) {
         filter “IP65+” keeps stated codes of IP65 or higher (IP66, IP67, IP68). “IP67+” keeps IP67 or higher. A rating
         on one variant is not copied onto another model.
       </p>
+      <h3>Dimensions</h3>
+      <p>
+        Dimensions come from vendor spec tables, or from vendor dimension drawings where no table exists, and from
+        reseller listings only where the vendor publishes none. Length is the body length along the output axis, and
+        blank means not published.
+      </p>
       <h3>Encoders and IP ratings</h3>
       <p>
         Encoder counts and IP ratings were checked per model against vendor pages and manuals. An authorised-distributor

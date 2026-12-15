@@ -3,6 +3,8 @@ import {
   type Actuator,
   classKey,
   countryShort,
+  dimensionsOf,
+  fmtDim,
   fmtKg,
   madeInLabel,
   originLinks,
@@ -93,6 +95,28 @@ function GearSource({ actuator }: { actuator: Actuator }) {
   );
 }
 
+function DimensionsField({ actuator }: { actuator: Actuator }) {
+  const dim = dimensionsOf(actuator);
+  const shape = (dim?.shape_note || "").trim();
+  const note = (dim?.note || "").trim();
+  const url = dim ? safeHttpUrl(dim.source_url) : null;
+  return (
+    <div className="detail-span">
+      <dt>Dimensions</dt>
+      <dd>
+        {`Ø ${fmtDim(dim?.diameter_mm)} × L ${fmtDim(dim?.length_mm)} mm`}
+        {shape ? <span className="source-note">{shape}</span> : null}
+        {note ? <span className="source-note">{note}</span> : null}
+        {url ? (
+          <a href={url} target="_blank" rel="noreferrer noopener">
+            dimension source
+          </a>
+        ) : null}
+      </dd>
+    </div>
+  );
+}
+
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <div>
@@ -174,8 +198,7 @@ export function Detail({ actuator, onClose }: Props) {
           <Field label="Ratio" value={fmtRatio(actuator.gear_ratio)} />
           <Field label="Class" value={actuator.qdd_class} />
           <Field label="Mass" value={`${fmtKg(actuator.mass_g)} kg (${fmtNum(actuator.mass_g, 1)} g)`} />
-          <Field label="Outer diameter" value={actuator.outer_diameter_mm == null ? "—" : `${fmtNum(actuator.outer_diameter_mm, 1)} mm`} />
-          <Field label="Length" value={actuator.length_mm == null ? "—" : `${fmtNum(actuator.length_mm, 1)} mm`} />
+          <DimensionsField actuator={actuator} />
           <Field label="Hollow shaft" value={ynLong(actuator.hollow_shaft, "Yes", "No")} />
           <Field label="HQ" value={countryShort(actuator.hq_country)} />
           <div>

@@ -7,6 +7,7 @@ import {
   driverLabel,
   madeInLabel,
   encoderLabel,
+  dimensionsOf,
   fmtTableKg,
   fmtTableNum,
   fmtTableRatio,
@@ -40,6 +41,8 @@ const COLS: { key: SortKey; label: string; num?: boolean; title?: string }[] = [
   { key: "peak_torque_Nm", label: "Peak N·m", num: true, title: "Peak torque, N·m" },
   { key: "rated_torque_Nm", label: "Rated N·m", num: true, title: "Rated torque, N·m" },
   { key: "mass_g", label: "kg", num: true, title: "Mass, kilograms" },
+  { key: "diameter_mm", label: "Ø mm", num: true, title: "Outer diameter (largest cross-section for non-round housings)" },
+  { key: "length_mm", label: "Length mm", num: true, title: "Axial length of the body, excluding output spigot where noted" },
   { key: "gear_ratio", label: "Ratio", num: true, title: "Gear ratio" },
   { key: "torque_density_Nm_per_kg", label: "N·m/kg", num: true, title: "Peak torque per kilogram" },
   { key: "speed", label: "Rated rpm", num: true, title: "Rated speed, rpm" },
@@ -158,6 +161,13 @@ function cell(a: Actuator, key: SortKey): { node: ReactNode; title?: string } {
       return { node: fmtTableNum(a.rated_torque_Nm) };
     case "mass_g":
       return { node: fmtTableKg(a.mass_g) };
+    case "diameter_mm": {
+      const dim = dimensionsOf(a);
+      const shape = (dim?.shape_note || "").trim();
+      return { node: fmtTableNum(dim?.diameter_mm), title: shape || undefined };
+    }
+    case "length_mm":
+      return { node: fmtTableNum(dimensionsOf(a)?.length_mm) };
     case "torque_density_Nm_per_kg":
       return { node: fmtTableNum(a.torque_density_Nm_per_kg) };
     case "speed": {

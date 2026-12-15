@@ -377,7 +377,7 @@ table {
   --pin-vendor: 0px;
 }
 th, td {
-  padding: 2px 7px;
+  padding: 2px 4px;
   border-bottom: 1px solid var(--line);
   text-align: center;
   white-space: nowrap;

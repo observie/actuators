@@ -2,6 +2,7 @@
 // Imported as text so the row type stays wide and a catalog edit does not
 // require a code change.
 import rawText from "../data/actuators.json?raw";
+import dimensionsText from "../data/dimensions.json?raw";
 
 export interface Actuator {
   vendor: string;
@@ -60,6 +61,36 @@ export interface Actuator {
 }
 
 export const actuators: Actuator[] = JSON.parse(rawText) as Actuator[];
+
+export interface Dimension {
+  id: string;
+  vendor: string;
+  model: string;
+  diameter_mm: number | null;
+  length_mm: number | null;
+  shape_note: string | null;
+  source_url: string;
+  source_type: string;
+  note: string;
+  doubtful: boolean;
+}
+
+export const dimensions: Dimension[] = JSON.parse(dimensionsText) as Dimension[];
+
+const dimensionByModel = new Map<string, Dimension>(
+  dimensions.map((row) => [`${row.vendor}|${row.model}`, row]),
+);
+
+/** Published housing size, joined on vendor and model. */
+export function dimensionsOf(actuator: Actuator): Dimension | undefined {
+  return dimensionByModel.get(`${actuator.vendor}|${actuator.model}`);
+}
+
+/** Stored precision, without a trailing zero. Table cells use one decimal instead. */
+export function fmtDim(n: number | null | undefined): string {
+  if (n == null || Number.isNaN(n)) return "—";
+  return n.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
+}
 
 export const COLUMNS = Object.keys(actuators[0] ?? {}) as (keyof Actuator)[];
 
@@ -557,6 +588,8 @@ export type SortKey =
   | "peak_torque_Nm"
   | "rated_torque_Nm"
   | "mass_g"
+  | "diameter_mm"
+  | "length_mm"
   | "torque_density_Nm_per_kg"
   | "speed"
   | "max_speed"
@@ -580,6 +613,8 @@ const NUMERIC_SORT = new Set<SortKey>([
   "peak_torque_Nm",
   "rated_torque_Nm",
   "mass_g",
+  "diameter_mm",
+  "length_mm",
   "torque_density_Nm_per_kg",
   "speed",
   "max_speed",
@@ -613,6 +648,10 @@ function sortValue(a: Actuator, key: SortKey): string | number | null {
       return a.rated_torque_Nm;
     case "mass_g":
       return a.mass_g;
+    case "diameter_mm":
+      return dimensionsOf(a)?.diameter_mm ?? null;
+    case "length_mm":
+      return dimensionsOf(a)?.length_mm ?? null;
     case "torque_density_Nm_per_kg":
       return a.torque_density_Nm_per_kg;
     case "speed":
