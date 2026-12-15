@@ -213,8 +213,8 @@ export function catalogDate(rows: Actuator[]): { label: string; iso: string } {
     return `${d} ${months[m - 1]} ${y}`;
   };
   if (!dates.length) return { label: "unknown", iso: "" };
-  if (dates.length === 1) return { label: fmt(dates[0]), iso: dates[0] };
-  return { label: `${fmt(dates[0])} – ${fmt(dates[dates.length - 1])}`, iso: dates[dates.length - 1] };
+  const latest = dates[dates.length - 1];
+  return { label: fmt(latest), iso: latest };
 }
 
 export const catalogStats = {
