@@ -86,10 +86,6 @@ export function originLinks(raw: string | null | undefined): string[] {
     .filter(Boolean);
 }
 
-export const HQ_COUNTRIES: string[] = [...new Set(actuators.map((row) => countryShort(row.hq_country)))].sort((a, b) =>
-  a.localeCompare(b, "en"),
-);
-
 export const MADE_IN_COUNTRIES: string[] = [...new Set(actuators.map((row) => madeInLabel(row)))].sort((a, b) => {
   if (a === "Unknown") return 1;
   if (b === "Unknown") return -1;
@@ -380,7 +376,6 @@ export interface FilterState {
   comms: CommsTag[];
   encoders: Array<EncoderCount>;
   madeIn: string[];
-  hqCountries: string[];
   voltages: VoltageBucket[];
   klass: "all" | ClassKey;
   torqueMin: string;
@@ -406,7 +401,6 @@ export function emptyFilters(): FilterState {
     comms: [],
     encoders: [],
     madeIn: [],
-    hqCountries: [],
     voltages: [],
     klass: "all",
     torqueMin: "",
@@ -433,7 +427,6 @@ export function activeFilterCount(f: FilterState): number {
   if (f.comms.length) n += 1;
   if (f.encoders.length) n += 1;
   if (f.madeIn.length) n += 1;
-  if (f.hqCountries.length) n += 1;
   if (f.voltages.length) n += 1;
   if (f.klass !== "all") n += 1;
   if (f.torqueMin.trim() || f.torqueMax.trim()) n += 1;
@@ -502,7 +495,6 @@ export function matches(a: Actuator, f: FilterState): boolean {
   }
   if (f.encoders.length && !f.encoders.includes(encoderCount(a))) return false;
   if (f.madeIn.length && !f.madeIn.includes(madeInLabel(a))) return false;
-  if (f.hqCountries.length && !f.hqCountries.includes(countryShort(a.hq_country))) return false;
   if (!matchesIp(a.ip_rating, f.ip)) return false;
   if (f.voltages.length && !f.voltages.some((bucket) => voltageBuckets(a.voltage_V).includes(bucket))) return false;
   if (f.klass !== "all" && classKey(a) !== f.klass) return false;
