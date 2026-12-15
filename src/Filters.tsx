@@ -5,7 +5,9 @@ import {
   type CommsTag,
   type EncoderCount,
   type FilterState,
+  GEAR_TYPES,
   type GearKey,
+  gearTypeLabel,
   type VoltageBucket,
   VOLTAGE_BUCKETS,
   activeFilterCount,
@@ -24,12 +26,6 @@ type Props = {
   onChange: (next: FilterState) => void;
   searchRef: RefObject<HTMLInputElement | null>;
 };
-
-const GEARS: { id: GearKey; label: string }[] = [
-  { id: "planetary", label: "Planetary" },
-  { id: "cycloidal", label: "Cycloidal" },
-  { id: "unstated", label: "Unstated" },
-];
 
 const ENCODER_OPTIONS: { id: EncoderCount; label: string }[] = [
   { id: 1, label: "1" },
@@ -127,6 +123,7 @@ export function Filters({ filters, shown, total, unpricedHidden, onChange, searc
             <option value="qdd">QDD (≤12:1)</option>
             <option value="low">Low-ratio (13–40:1)</option>
             <option value="border">Borderline (40–50:1)</option>
+            <option value="harmonic">Harmonic (not QDD)</option>
           </select>
         </label>
       </div>
@@ -198,18 +195,18 @@ export function Filters({ filters, shown, total, unpricedHidden, onChange, searc
             ))}
           </div>
         </fieldset>
-        <fieldset className="chipset">
-          <legend>Gear</legend>
+        <fieldset className="chipset" title="Actuator type from the stated gear: planetary, cycloidal, harmonic, and others.">
+          <legend>Type</legend>
           <div className="chips">
-            {GEARS.map((gear) => (
+            {GEAR_TYPES.map((gear) => (
               <button
-                key={gear.id}
+                key={gear}
                 type="button"
                 className="chip"
-                aria-pressed={filters.gears.includes(gear.id)}
-                onClick={() => toggleGear(gear.id)}
+                aria-pressed={filters.gears.includes(gear)}
+                onClick={() => toggleGear(gear)}
               >
-                {gear.label}
+                {gearTypeLabel(gear)}
               </button>
             ))}
           </div>

@@ -29,12 +29,13 @@ export function Methodology({ updated }: Props) {
         shipping and is not a quote. Blank means no public price was found. A max-price filter hides those rows.
       </p>
       <p>{TORQUE_PER_DOLLAR_NOTE}</p>
-      <h3>What counts as quasi-direct-drive here</h3>
+      <h3>Scope</h3>
       <p>
-        Gear ratio is greater than 1:1 and at most 50:1. Ratios above 50:1 are excluded, including harmonic drives.
-        Ratios from 40:1 to 50:1 are included and marked borderline. The class column is QDD (≤12:1), low-ratio
-        (13–40:1), or borderline (&gt;40:1). Direct-drive frameless motors are out of scope. Blank gear type means the
-        source did not state planetary, cycloidal, or another type.
+        The catalog lists commercially available robot joint actuators of any stated type: quasi-direct-drive and
+        planetary, cycloidal, harmonic, and others. Type is the gear the source names. A blank type means the source
+        did not say. Ratio class is separate from type. QDD means a ratio of 12:1 or less, low-ratio means 13:1 to
+        40:1, and borderline means above 40:1. Harmonic actuators are classed as Harmonic (not QDD), not by that ratio
+        band.
       </p>
       <h3>Country of origin</h3>
       <p>
@@ -55,12 +56,11 @@ export function Methodology({ updated }: Props) {
       </p>
       <h3>Left out on purpose</h3>
       <ul>
-        <li>Ratios above 50:1, including some CubeMars and ENCOS harmonic modules.</li>
         <li>Actuators that are not sold separately, or whose published specs were unconfirmed.</li>
         <li>DIY and research designs. The commercial qdd100 is listed; the earlier research actuator it descends from is not.</li>
         <li>Apparent rebadges of models already in the table.</li>
         <li>Rows whose reseller figures were internally inconsistent.</li>
-        <li>Hobby servos and industrial harmonic or spur-gear servos that are not quasi-direct-drive.</li>
+        <li>Hobby servos that are not sold as robot joint actuators.</li>
       </ul>
       <p>
         <code>notable_robots_using_it</code> is filled only where a source names a robot. It is not a claim that other
@@ -71,7 +71,8 @@ export function Methodology({ updated }: Props) {
         The table uses a short vendor name, the gear ratio to one decimal (such as 12.7:1), rated and max speed, and a
         nominal voltage. The detail view keeps the full vendor name, the full-precision ratio, both speed strings, the
         full voltage, and the full comms note. Ratios from 40:1 to 50:1 stay in the catalog and are called out in the
-        detail view. Speeds are output-side rpm. A dash means that speed was not stated.
+        detail view. Harmonic actuators keep the class Harmonic (not QDD), including ratios above 50:1. Speeds are
+        output-side rpm. A dash means that speed was not stated.
       </p>
       <p>
         The Encoders column is 1 for a single encoder and 2 for dual (motor side and output side). “1-2” means the

@@ -1,6 +1,6 @@
-# QDD Actuator Map
+# Actuator Map
 
-Static, read-only comparison of commercially available quasi-direct-drive (QDD) joint actuators for legged robots.
+Static, read-only comparison of commercially available robot joint actuators, including quasi-direct-drive, planetary, cycloidal, and harmonic.
 
 The page filters and sorts the catalog and shows per-model notes with product and datasheet links. Nothing is sent to a server. There is no analytics.
 
@@ -20,4 +20,4 @@ npm run build
 npm run preview
 ```
 
-`npm run check` confirms the JSON is an array of unique models, ratios are above 1:1 and at most 50:1, spec sources start with `vendor` or `reseller`, and link fields are empty or `http(s)`.
+`npm run check` confirms the JSON is an array of unique models, ratios are above 1:1 and at most 200:1, spec sources start with `vendor` or `reseller`, and link fields are empty or `http(s)`.

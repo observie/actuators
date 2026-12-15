@@ -2,7 +2,7 @@
   "name": "qdd-actuator-map",
   "version": "1.0.0",
   "private": true,
-  "description": "Filterable comparison of quasi-direct-drive robot joint actuators.",
+  "description": "Filterable comparison of robot joint actuators.",
   "type": "module",
   "scripts": {
     "check": "node scripts/check-data.mjs",

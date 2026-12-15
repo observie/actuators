@@ -79,11 +79,11 @@ export function App() {
       <header className="site-header">
         <div className="wrap header-grid">
           <div>
-            <p className="kicker">Legged robots · quasi-direct drive</p>
-            <h1>QDD Actuator Map</h1>
+            <p className="kicker">Robot joints · planetary, cycloidal, harmonic</p>
+            <h1>Actuator Map</h1>
             <p className="deck">
-              Commercially available quasi-direct-drive joint actuators for quadrupeds and humanoids, compared from
-              published specs.
+              Commercially available robot joint actuators, including quasi-direct-drive, planetary, cycloidal, and
+              harmonic, compared from published specs.
             </p>
           </div>
           <div className="header-meta">

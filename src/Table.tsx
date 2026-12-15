@@ -16,6 +16,7 @@ import {
   torquePerDollar,
   idOf,
   speedCell,
+  tableModel,
   tableVoltage,
   textOrDash,
   vendorShort,
@@ -50,7 +51,7 @@ const COLS: { key: SortKey; label: string; num?: boolean; title?: string }[] = [
   { key: "comms", label: "Comms", title: "Communication interface" },
   { key: "driver_integrated", label: "Driver", title: "Integrated or external driver" },
   { key: "hollow_shaft", label: "Hollow shaft", title: "Hollow shaft" },
-  { key: "gear_type", label: "Gear", title: "Gear type" },
+  { key: "gear_type", label: "Type", title: "Actuator type: planetary, cycloidal, harmonic, and others" },
   { key: "ip_rating", label: "IP", title: "Water/dust resistance (IP rating)" },
   { key: "made_in", label: "Made in", title: "Country of manufacture. Unknown where no vendor, factory, or reseller statement was found." },
 ];
@@ -141,7 +142,10 @@ function cell(a: Actuator, key: SortKey): { node: ReactNode; title?: string } {
     case "vendor":
       return { node: vendorShort(a.vendor), title: a.vendor };
     case "model":
-      return { node: <span className="model-name">{a.model}</span> };
+      return {
+        node: <span className="model-name">{tableModel(a)}</span>,
+        title: tableModel(a) === a.model ? undefined : a.model,
+      };
     case "gear_type":
       return { node: textOrDash(a.gear_type), title: a.gear_type || "Gear type not stated" };
     case "gear_ratio":
@@ -302,7 +306,7 @@ export function Table({ rows, sort, selected, onSort, onSortState, onSelect }: P
               className={id === selected ? "card selected" : "card"}
               onClick={() => onSelect(id)}
             >
-              <h3>{row.model}</h3>
+              <h3 title={tableModel(row) === row.model ? undefined : row.model}>{tableModel(row)}</h3>
               <p className="card-vendor" title={row.vendor}>
                 {vendorShort(row.vendor)}
               </p>

@@ -67,6 +67,15 @@ export function idOf(a: Actuator): string {
   return `${a.vendor}:::${a.model}`;
 }
 
+/** Compact table label. Skyentix harmonic models keep the full name in the detail pane. */
+export function tableModel(a: Actuator): string {
+  if (a.vendor === "Skyentix") {
+    const match = /^(H\d+)\b/.exec(a.model);
+    if (match) return match[1];
+  }
+  return a.model;
+}
+
 export type SpecKind = "vendor" | "reseller";
 
 export function countryShort(country: string | null | undefined): string {
@@ -128,12 +137,26 @@ export function commsLabel(raw: string): string {
   return found.map((item) => item.name).join(", ");
 }
 
-export type GearKey = "planetary" | "cycloidal" | "unstated";
+export type GearKey = string;
 
 export function gearKey(a: Actuator): GearKey {
-  if (a.gear_type === "planetary" || a.gear_type === "cycloidal") return a.gear_type;
-  return "unstated";
+  const type = (a.gear_type || "").trim().toLowerCase();
+  return type || "unstated";
 }
+
+export function gearTypeLabel(key: string): string {
+  if (key === "unstated") return "Unstated";
+  return key.charAt(0).toUpperCase() + key.slice(1);
+}
+
+const TYPE_FIRST = ["planetary", "cycloidal", "harmonic"];
+
+export const GEAR_TYPES: GearKey[] = (() => {
+  const found = new Set(actuators.map((row) => gearKey(row)));
+  const first = TYPE_FIRST.filter((key) => found.has(key) || key === "harmonic");
+  const rest = [...found].filter((key) => key !== "unstated" && !TYPE_FIRST.includes(key)).sort();
+  return [...first, ...rest, ...(found.has("unstated") ? ["unstated"] : [])];
+})();
 
 export type Tri = "y" | "n" | "unstated";
 
@@ -142,10 +165,12 @@ export function triKey(v: string): Tri {
   return "unstated";
 }
 
-export type ClassKey = "qdd" | "low" | "border";
+export type ClassKey = "qdd" | "low" | "border" | "harmonic";
 
 export function classKey(a: Actuator): ClassKey {
-  if (a.qdd_class.toLowerCase().includes("border")) return "border";
+  const text = a.qdd_class.toLowerCase();
+  if (text.includes("harmonic")) return "harmonic";
+  if (text.includes("border")) return "border";
   if (a.qdd_class.startsWith("QDD")) return "qdd";
   return "low";
 }
@@ -154,6 +179,7 @@ export function classLabel(a: Actuator): string {
   const k = classKey(a);
   if (k === "qdd") return "QDD";
   if (k === "border") return "Borderline";
+  if (k === "harmonic") return "Harmonic";
   return "Low-ratio";
 }
 

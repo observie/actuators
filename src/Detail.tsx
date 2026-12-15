@@ -137,7 +137,7 @@ export function Detail({ actuator, onClose }: Props) {
         <p className="detail-country">{textOrDash(actuator.vendor_country)}</p>
         {classKey(actuator) === "border" && (
           <p className="callout">
-            Gear ratio is above 40:1 and at most 50:1. It is listed as a borderline case. Ratios above 50:1 are excluded.
+            Gear ratio is above 40:1 and at most 50:1. It is listed as a borderline case. Harmonic actuators use their own class.
           </p>
         )}
         <div className="detail-links">
@@ -159,7 +159,7 @@ export function Detail({ actuator, onClose }: Props) {
 
         <h3>Mechanical</h3>
         <dl className="detail-grid">
-          <Field label="Gear" value={textOrDash(actuator.gear_type)} />
+          <Field label="Type" value={textOrDash(actuator.gear_type)} />
           <Field label="Gear basis" value={textOrDash(actuator.gear_type_basis)} />
           {actuator.gear_stages ? <Field label="Gear stages" value={actuator.gear_stages} /> : null}
           {actuator.gear_type_detail ? (

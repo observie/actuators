@@ -83,8 +83,8 @@ for (const row of data) {
     process.exit(1);
   }
   seen.add(id);
-  if (!["", "planetary", "cycloidal"].includes(row.gear_type)) {
-    console.error(`gear_type must be planetary, cycloidal, or empty on ${row.model}`);
+  if (row.gear_type && !/^[a-z][a-z0-9-]*$/i.test(row.gear_type)) {
+    console.error(`gear_type must be a short type name or empty on ${row.model}`);
     process.exit(1);
   }
   if (!["", "vendor", "reseller"].includes(row.gear_type_source_type)) {
@@ -99,7 +99,7 @@ for (const row of data) {
     console.error(`gear_type_source_url required on ${row.model}`);
     process.exit(1);
   }
-  if (typeof row.gear_ratio !== "number" || row.gear_ratio <= 1 || row.gear_ratio > 50) {
+  if (typeof row.gear_ratio !== "number" || row.gear_ratio <= 1 || row.gear_ratio > 200) {
     console.error(`gear ratio out of range on ${row.model}: ${row.gear_ratio}`);
     process.exit(1);
   }
