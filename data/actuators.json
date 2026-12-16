@@ -8269,7 +8269,7 @@
   "peak_current_A": "90",
   "mass_g": 1420.0,
   "outer_diameter_mm": 120.0,
-  "length_mm": null,
+  "length_mm": 52.2,
   "torque_density_Nm_per_kg": 84.5,
   "encoder": "dual, 14-bit",
   "encoder_count": 2,
@@ -8291,7 +8291,7 @@
   "product_url": "https://www.robstride.com",
   "datasheet_url": "https://github.com/RobStride/Product_Information",
   "last_verified": "2026-12-14",
-  "notes": "Vendor README (spec doc 2026-07-13) lists RMB list price 1199; rated torque needs the stated aluminium heat-sink; rated measured at 100 rpm. Currents are phase peak (Apk) from user manual. Outer diameter from the vendor RS series spec brochure (2026.12.08). Length not published. Rated 40 N·m with 345x345 mm heat-sink, 35 N·m with 220x200 mm.",
+  "notes": "Vendor README (spec doc 2026-07-13) lists RMB list price 1199; rated torque needs the stated aluminium heat-sink; rated measured at 100 rpm. Currents are phase peak (Apk) from user manual. Outer diameter from the vendor RS series spec brochure (2026.12.08). Body length 52.2 mm from the RS04-20261030 STEP, Ø120 front face to the rear housing face, excluding the output pilot and flange bolts. Rated 40 N·m with 345x345 mm heat-sink, 35 N·m with 220x200 mm.",
   "qdd_class": "QDD (<=12:1)",
   "gear_type_basis": "stated (vendor)",
   "gear_stages": "",
@@ -8302,7 +8302,7 @@
   "gear_type_supporting_sources": "",
   "gear_ratio_source_url": "",
   "current_basis": "phase (Apk)",
-  "spec_source": "vendor (README + manual); OD from the RS series spec brochure (2026.12.08); length not published"
+  "spec_source": "vendor (README + manual); OD from the RS series spec brochure (2026.12.08); length 52.2 mm from the RS04-20261030 STEP housing faces"
  },
  {
   "vendor": "Steadywin",

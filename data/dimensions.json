@@ -1804,11 +1804,11 @@
   "vendor": "RobStride (Lingzu)",
   "model": "RS04",
   "diameter_mm": 120,
-  "length_mm": null,
+  "length_mm": 52.2,
   "shape_note": null,
-  "source_url": "https://github.com/RobStride/Product_Information/blob/HEAD/%E7%81%B5%E8%B6%B3%E6%97%B6%E4%BB%A3RS%E7%B3%BB%E5%88%97%E4%BA%A7%E5%93%81%E8%A7%84%E6%A0%BC%E4%BB%8B%E7%BB%8D%282026.12.08%29.pdf",
+  "source_url": "https://github.com/RobStride/Product_Information/blob/HEAD/Product%20Literature/CAN2.0/RS04/RS04-20261030.stp",
   "source_type": "vendor",
-  "note": "Outer diameter from the vendor RS series spec brochure (2026.12.08). Length not published.",
+  "note": "Outer diameter 120 mm from the vendor RS series spec brochure (2026.12.08). Body length 52.2 mm is the RS04-20261030 STEP span from the Ø120 front face to the rear housing face, the same face-to-face measurement as RS03 = 54.1. The 55.7 mm model envelope includes three output-flange bolts; the brochure height 42.2 mm is the shorter span from the Ø118 shell shoulder out to those bolts.",
   "doubtful": false
  },
  {
