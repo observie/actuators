@@ -234,6 +234,7 @@ const VENDOR_SHORT: Record<string, string> = {
   MyActuator: "MyActuator",
   PHYBOT: "PHYBOT",
   "RobStride (Lingzu)": "RobStride",
+  "RomoDynamics (RoboParty)": "RomoDynamics",
   Steadywin: "Steadywin",
   Unitree: "Unitree",
   Xiaomi: "Xiaomi",

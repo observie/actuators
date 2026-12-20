@@ -2578,5 +2578,101 @@
   "source_type": "vendor",
   "note": "DRAWING-READ (wiki text gives no dimensions). Engineering drawing image: Ø110h7, height 64.7 excluding 12 mm spigot (Ø85h7).",
   "doubtful": true
+ },
+ {
+  "id": "RomoDynamics (RoboParty)|ROMOMO 5552",
+  "vendor": "RomoDynamics (RoboParty)",
+  "model": "ROMOMO 5552",
+  "diameter_mm": 55.0,
+  "length_mm": 52.0,
+  "shape_note": null,
+  "source_url": "https://roboparty.com/products/ROMOMO?model=5552",
+  "source_type": "vendor",
+  "note": "Size Ø55 × 52 mm from the vendor product page.",
+  "doubtful": false
+ },
+ {
+  "id": "RomoDynamics (RoboParty)|ROMOMO 6562",
+  "vendor": "RomoDynamics (RoboParty)",
+  "model": "ROMOMO 6562",
+  "diameter_mm": 65.0,
+  "length_mm": 62.0,
+  "shape_note": null,
+  "source_url": "https://roboparty.com/products/ROMOMO?model=6562",
+  "source_type": "vendor",
+  "note": "Size Ø65 × 62 mm from the vendor product page.",
+  "doubtful": false
+ },
+ {
+  "id": "RomoDynamics (RoboParty)|ROMOMO 8463",
+  "vendor": "RomoDynamics (RoboParty)",
+  "model": "ROMOMO 8463",
+  "diameter_mm": 84.0,
+  "length_mm": 63.0,
+  "shape_note": null,
+  "source_url": "https://roboparty.com/products/ROMOMO?model=8463",
+  "source_type": "vendor",
+  "note": "Size Ø84 × 63 mm from the vendor product page.",
+  "doubtful": false
+ },
+ {
+  "id": "RomoDynamics (RoboParty)|ROMOMO 10062",
+  "vendor": "RomoDynamics (RoboParty)",
+  "model": "ROMOMO 10062",
+  "diameter_mm": 100.0,
+  "length_mm": 62.0,
+  "shape_note": null,
+  "source_url": "https://roboparty.com/products/ROMOMO?model=10062",
+  "source_type": "vendor",
+  "note": "Size Ø100 × 62 mm from the vendor product page.",
+  "doubtful": false
+ },
+ {
+  "id": "RomoDynamics (RoboParty)|EDU 5747",
+  "vendor": "RomoDynamics (RoboParty)",
+  "model": "EDU 5747",
+  "diameter_mm": 57.0,
+  "length_mm": 47.0,
+  "shape_note": null,
+  "source_url": "https://roboparty.com/products/ROMOMO?model=edu-5747",
+  "source_type": "vendor",
+  "note": "Size Ø57 × 47 mm from the vendor product page.",
+  "doubtful": false
+ },
+ {
+  "id": "RomoDynamics (RoboParty)|EDU 5552",
+  "vendor": "RomoDynamics (RoboParty)",
+  "model": "EDU 5552",
+  "diameter_mm": 55.0,
+  "length_mm": 52.0,
+  "shape_note": null,
+  "source_url": "https://roboparty.com/products/ROMOMO?model=edu-5552",
+  "source_type": "vendor",
+  "note": "Size Ø55 × 52 mm from the vendor product page.",
+  "doubtful": false
+ },
+ {
+  "id": "RomoDynamics (RoboParty)|EDU 5757",
+  "vendor": "RomoDynamics (RoboParty)",
+  "model": "EDU 5757",
+  "diameter_mm": 57.0,
+  "length_mm": 57.0,
+  "shape_note": null,
+  "source_url": "https://roboparty.com/products/ROMOMO?model=edu-5757",
+  "source_type": "vendor",
+  "note": "Size Ø57 × 57 mm from the vendor product page.",
+  "doubtful": false
+ },
+ {
+  "id": "RomoDynamics (RoboParty)|EDU 12055",
+  "vendor": "RomoDynamics (RoboParty)",
+  "model": "EDU 12055",
+  "diameter_mm": 120.0,
+  "length_mm": 55.0,
+  "shape_note": null,
+  "source_url": "https://roboparty.com/products/ROMOMO?model=edu-12055",
+  "source_type": "vendor",
+  "note": "Size Ø120 × 55 mm from the vendor product page.",
+  "doubtful": false
  }
 ]
