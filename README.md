@@ -1,23 +1,28 @@
 # Actuator Map
 
-Static, read-only comparison of commercially available robot joint actuators, including quasi-direct-drive, planetary, cycloidal, and harmonic.
+A sourced, dense table of commercial robot joint actuators: QDD, harmonic, planetary, cycloidal, and others.
 
-The page filters and sorts the catalog and shows per-model notes with product and datasheet links. Nothing is sent to a server. There is no analytics.
+Live site: https://actuators.apps.grok.bot
 
-## Update the catalog
+The catalog data lives in `data/actuators.json`.
 
-Edit `data/actuators.json`. `data/actuators.csv` is an export of that file kept in the repo. The site does not offer a download. A new model with the same fields appears after a rebuild.
+## Sourcing
 
-`last_verified` on each row is the date shown as "Last updated". Use `YYYY-MM-DD`.
+Every spec comes from a vendor datasheet or page. Fields are left blank rather than guessed. A USD price is recorded only when a USD price is published.
 
-## Develop
+## Contribute
+
+Open an issue or pull request with a source link for a correction or a new model.
+
+## Run locally
 
 ```bash
 npm install
 npm run dev
-npm run check
-npm run build
-npm run preview
 ```
 
-`npm run check` confirms the JSON is an array of unique models, ratios are above 1:1 and at most 200:1, spec sources start with `vendor` or `reseller`, and link fields are empty or `http(s)`.
+## License
+
+Apache License 2.0. See `LICENSE`. This license covers both the code and the data.
+
+Maintained by [@observie](https://x.com/observie) with Grok Bot.
